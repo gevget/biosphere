@@ -1,0 +1,13 @@
+{
+  "name": "biosphere-dental-site",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:catalog": "node scripts/generate-catalog.mjs",
+    "build:pages": "node scripts/prepare-github-pages.mjs",
+    "audit:icons": "node scripts/audit-icons.mjs",
+    "dev": "node server.mjs",
+    "start": "node server.mjs"
+  }
+}
