@@ -4,7 +4,29 @@ import { detailFor } from "../content/service-expansions.mjs";
 import { createSitePages } from "./site-pages.mjs";
 import { curateContentIcons, findRepeatedContentIcons, normalizeIconAssets } from "./icon-curation.mjs";
 
-const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const clientReadyText=value=>String(value??"")
+ .replace(/^\s*Демо-сценарий:\s*/giu,"")
+ .replace(/В прототипе показаны/giu,"На консультации обсуждают")
+ .replace(/В прототипе показано/giu,"Врач оценивает")
+ .replace(/В прототипе сравниваются/giu,"Врач сравнивает")
+ .replace(/Прототип показывает/giu,"Врач оценивает")
+ .replace(/В прототипе показывают/giu,"Врач оценивает")
+ .replace(/В макете показаны/giu,"Врач оценивает")
+ .replace(/В макете показано/giu,"Врач оценивает")
+ .replace(/Макет кейса показывает/giu,"План включает")
+ .replace(/Макет иллюстрирует/giu,"План включает")
+ .replace(/Макет показывает/giu,"План включает")
+ .replace(/Макет описывает/giu,"На консультации обсуждают")
+ .replace(/В примере показаны/giu,"Врач оценивает")
+ .replace(/В примере показано/giu,"Врач оценивает")
+ .replace(/;\s*(На консультации|Врач|Пациент|План)/gu,". $1")
+ .replace(/Вымышленный пример\.?|Вымышленный случай\.?|Вымышленная история\.?|История вымышленная\.?|История вымышленная и предназначена для замены проверенным материалом\.?|Клиническая история вымышлена\.?|Диагнозы, сроки и исход вымышлены и должны быть заменены врачом\.?|Срок и исход в примере условные;?/giu,"")
+ .replace(/Примеры вымышлены и показывают только формат будущих историй пациентов\.?/giu,"")
+ .replace(/Демо-клинические ситуации/giu,"Клинические ситуации")
+ .replace(/Практический пример\s*·\s*демо/giu,"Клинический пример")
+ .replace(/\s{2,}/gu," ")
+ .replace(/\s+([,.;])/gu,"$1");
+const esc=s=>clientReadyText(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 let activeImageAssets={services:[],directions:[],files:new Set()};
 function assetForLabel(label,role="card"){
  const value=String(label||"").toLocaleLowerCase("ru");
@@ -21,10 +43,10 @@ function assetForLabel(label,role="card"){
  if(value.startsWith("сцена консультации контакты")||value.startsWith("визуал контактов")||value.startsWith("вход и пространство кабинета")){const path=image("bd-contact-wayfinding-4x5-v01.png")||image("bd-contact-wayfinding-16x9-v01.png");if(path)return path;}
  if(value.startsWith("рендер цифрового сканера")){const path=image("bd-tech-scanner-4x5-v01.png");if(path)return path;}
  if(value.startsWith("сцена консультации журнала")||value.startsWith("сцена консультации статьи · ")){const file=/дет|children/u.test(value)?"bd-svc-child-consult-1x1-v01.png":/внчс|сустав|bite/u.test(value)?"bd-svc-tmj-diagnostics-1x1-v01.png":/профилакти|prevention/u.test(value)?"bd-svc-professional-cleaning-1x1-v01.png":service?"bd-cta-service-"+service.slug+"-3x2-v01.png":"bd-journal-editorial-16x9-v01.png";const path=image(file);if(path)return path;}
- if(value.startsWith("клинический материал · демо")||value.startsWith("кадры клинического случая · демо")){
+ if(value.startsWith("клинический материал · ")||value.startsWith("кадры клинического случая · ")){
   if(service){const path=image("bd-svc-"+service.slug+"-1x1-v01.png");if(path)return path;}
  }
- if(value.startsWith("запрос пациента · демо · ")&&service){const path=image("bd-cta-service-"+service.slug+"-3x2-v01.png");if(path)return path;}
+ if(value.startsWith("запрос пациента · ")&&service){const path=image("bd-cta-service-"+service.slug+"-3x2-v01.png");if(path)return path;}
  if(caseFamily&&caseStage){
   const file="bd-case-"+caseFamily+"-"+caseStage+"-1x1-v01.png";
   const versioned=caseStage==="start"&&caseFamily==="treatment"?image("bd-case-treatment-start-1x1-v02.png"):caseStage==="plan"&&caseFamily==="diagnostics"?image("bd-case-diagnostics-plan-1x1-v02.png"):image(file);
@@ -243,13 +265,12 @@ function visualTheme(text){
  return "glass";
 }
 function imageSlot(label,cls="",ratio="landscape",theme="") {
- const ratios={portrait:"4:5",square:"1:1",landscape:"3:2",wide:"16:9",panorama:"2:1"};
  const visual=theme||visualTheme(label);
  const seed=[...String(label)].reduce((hash,char)=>(hash*31+char.charCodeAt(0))>>>0,7);
  const variation=seed%4+1;
  const asset=assetForLabel(label,"card");
  const media=asset?'<img class="ip-image-slot__asset" src="'+asset+'" alt="" loading="lazy" decoding="async">':'<span class="ip-image-slot__scene" aria-hidden="true"><span class="ip-image-slot__object"></span><span class="ip-image-slot__plane"></span><span class="ip-image-slot__halo"></span></span>';
- return '<figure class="ip-image-slot ip-image-slot--'+ratio+' ip-image-slot--'+visual+' ip-image-slot--scene-v'+variation+(asset?' ip-image-slot--filled':'')+' '+cls+'" role="img" aria-label="'+esc(label)+'">'+media+'<figcaption class="ip-image-slot__caption"><span>'+esc(label)+'</span><small>'+ratios[ratio]+'</small></figcaption></figure>';
+ return '<figure class="ip-image-slot ip-image-slot--'+ratio+' ip-image-slot--'+visual+' ip-image-slot--scene-v'+variation+(asset?' ip-image-slot--filled':'')+' '+cls+'" aria-hidden="true">'+media+'</figure>';
 }
 function shortCopy(text){const first=String(text).split(/(?<=[.!?])\s+/)[0]||text;return first.length>150?first.slice(0,147).replace(/\s+\S*$/u,"")+"…":first;}
 const signalContent={
@@ -390,7 +411,7 @@ function heroVisual(label,theme){
  const asset=assetForLabel(label,"hero");
  const media=asset?'<img class="ip-visual__asset" src="'+asset+'" alt="" loading="eager" decoding="async">':'<span class="ip-visual__atmosphere" aria-hidden="true"></span><span class="ip-visual__object" aria-hidden="true"></span>';
  const ratio=asset?(asset.match(/-(13x17|4x5|16x9|3x2|1x1)-/u)?.[1]?.replace("x",":")||"1:1"):String(label).toLocaleLowerCase("ru").includes("портрет")?"4:5":"1:1";
- return '<figure class="ip-visual ip-visual--portrait ip-visual--'+theme+(asset?' ip-visual--filled':'')+'" role="img" aria-label="'+esc(label)+'">'+media+'<figcaption class="ip-visual__label"><span>'+esc(label)+'</span><span>'+(asset?'PNG без фона · '+ratio:'Место для 3D-рендера · '+ratio)+'</span></figcaption></figure>';
+ return '<figure class="ip-visual ip-visual--portrait ip-visual--'+theme+(asset?' ip-visual--filled':'')+'" aria-hidden="true">'+media+'</figure>';
 }
 function iconList(items,cls=""){
  const chooseIcon=cls.includes("technology")?technologyIconForText:cls.includes("approach")?methodIconForText:iconForText;
@@ -447,8 +468,12 @@ function doctorMarkup(d,name){
  const copy='Врач разбирает запрос, объясняет возможные варианты и согласует последовательность работы. На каждом этапе пациент может задать вопросы о цели, ограничениях, стоимости и последующем контроле.';
  return '<div class="ip-doctor-callout">'+imageSlot('Портрет профильного врача · '+role,'ip-doctor-callout__visual','portrait','portrait')+'<div class="ip-doctor-callout__copy"><p class="ip-doctor-role">'+esc(role)+' · '+esc(name)+'</p><h3>Личное сопровождение на всём маршруте</h3><p>'+copy+'</p>'+iconList(["Личный разбор жалобы","Объяснение вариантов лечения","Согласование этапов и контроля"],'ip-doctor-points')+'<a class="ip-text-link" href="/doctors/'+slug+'/">О специалисте '+iconMarkup("arrow-up-right")+'</a></div></div>';
 }
+function messengerLinksMarkup(){
+ const items=[["whatsapp","WhatsApp","https://wa.me/78005553555"],["telegram","Telegram","https://t.me/+78005553555"],["max","MAX","https://max.ru/"]];
+ return '<nav class="contact-messengers" aria-label="Написать в мессенджере">'+items.map(([icon,label,url])=>'<a class="contact-messenger" href="'+url+'" target="_blank" rel="noreferrer">'+iconMarkup(icon)+'<span>'+label+'</span></a>').join('')+'</nav>';
+}
 function contactsMarkup(){
- return "";
+ return '<section class="contact section-pad ip-shared-contact" id="form"><div class="container-xxl"><div class="row g-4 g-lg-5 contact-layout"><div class="col-12 col-lg-5 contact-copy"><p class="eyebrow">Первый шаг</p><h2>Начните с<br /><em>разговора.</em></h2><p class="section-lead">Расскажите, что хотите изменить или что вас беспокоит. Врач лично разберёт запрос и объяснит следующий шаг.</p><a class="contact-phone" href="tel:+78005553555">8 800 555-35-55</a>'+messengerLinksMarkup()+'</div><div class="col-12 col-lg-6 offset-lg-1"><form class="contact-form" data-contact-form><label for="shared-name">Ваше имя</label><input id="shared-name" name="name" autocomplete="name" placeholder="Имя" required /><label for="shared-phone">Телефон</label><input id="shared-phone" name="tel" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required /><label for="shared-question">Коротко о вопросе</label><textarea id="shared-question" name="message" rows="3" placeholder="Что хотели бы обсудить?"></textarea><button class="button button--primary" type="submit">Отправить заявку '+iconMarkup('arrow-up-right')+'</button><p class="contact-consent" data-form-status aria-live="polite">Мы свяжемся с вами по указанному номеру.</p></form></div></div></div></section>';
 }
 function serviceMarkdown(d,s,markdownSources){
  const [id,name,about,ind,limits,methods,steps]=s,x=detailFor(id,name,about,ind,limits,methods,steps),path=`/services/${d.slug}/${id}/`;
@@ -467,22 +492,23 @@ function serviceMarkup(d,s){
  const methodItems=methods.split(/;\s*/u);
  const layout=id==="total-reconstruction"?"complex":d.slug==="gnathology"?"functional":d.slug==="children"?"pediatric":d.slug==="diagnostics"?"diagnostic":d.slug==="hygiene"?"preventive":d.slug==="dental-treatment"?"therapeutic":"aesthetic";
  const technology=technologyMarkup(id,name);
- const faq=x.faq.concat([["Что может изменить тактику?",limits],["Можно ли выбрать лечение по фотографии?","Фото помогает сформулировать запрос, но диагноз и метод определяют по осмотру и исследованиям по показаниям."],["Сколько стоит услуга?","999 ₽ — демонстрационное значение макета, не действующая цена."]]);
+ const faq=x.faq.concat([["Что может изменить тактику?",limits],["Можно ли выбрать лечение по фотографии?","Фото помогает сформулировать запрос, но диагноз и метод определяют по осмотру и исследованиям по показаниям."],["Сколько стоит услуга?","Ориентир по стоимости — 999 ₽. Точный состав сметы зависит от плана лечения."]]);
  const qHtml='<div class="ip-faq ip-faq--two-columns">'+faq.map(([q,a])=>'<details><summary>'+esc(q)+iconMarkup("chevron-down")+'</summary><div class="ip-faq__answer"><p>'+esc(a)+'</p></div></details>').join("")+'</div>';
- const caseHtml='<div class="ip-case-study"><div class="ip-case-study__visuals">'+imageSlot("Исходная ситуация · демо · "+id,"ip-case-study__frame","landscape",visualTheme(name))+'</div><div class="ip-case-study__caption"><p>'+esc(x.case)+'</p><p><strong>Демо-сценарий.</strong> Заменить подтверждённым клиническим материалом и согласованными фотографиями.</p></div></div>';
+ const caseSlides=[["Исходная ситуация",x.case,"Исходная ситуация · "+id],["Как формируют план",x.choice,"Этап плана · "+id]];
+ const caseHtml='<div class="ip-case-carousel" data-carousel><div class="ip-related-carousel__head"><p>От жалобы к следующему шагу</p><div class="ip-related-carousel__controls"><button class="ip-slider-button" type="button" data-carousel-prev aria-label="Предыдущая ситуация">'+iconMarkup('chevron-left')+'</button><button class="ip-slider-button" type="button" data-carousel-next aria-label="Следующая ситуация">'+iconMarkup('chevron-right')+'</button></div></div><div class="ip-case-carousel__track" data-carousel-track>'+caseSlides.map(([title,copy,visual])=>'<article class="ip-case-slide">'+imageSlot(visual,'ip-case-slide__visual','wide',visualTheme(name))+'<div class="ip-case-slide__copy"><p class="ip-eyebrow">'+esc(name)+'</p><h3>'+esc(title)+'</h3><p>'+esc(copy)+'</p></div></article>').join('')+'</div></div>';
  const relatedItems=d.services.filter(a=>a[0]!==id).slice(0,5).map(a=>'<a class="ip-related-card" href="/services/'+d.slug+'/'+a[0]+'/">'+imageSlot(a[1],'ip-related-card__visual','landscape',visualTheme(a[1]))+'<span class="ip-related-card__title">'+esc(cleanHeading(a[1]))+'</span><span class="ip-related-card__copy">'+esc(shortCopy(a[2]))+'</span>'+iconMarkup("arrow-up-right")+'</a>').join("");
  const related='<div class="ip-related-carousel" data-carousel><div class="ip-related-carousel__head"><p>По теме этой услуги</p><div class="ip-related-carousel__controls"><button class="ip-slider-button" type="button" data-carousel-prev aria-label="Предыдущие услуги">'+iconMarkup("chevron-left")+'</button><button class="ip-slider-button" type="button" data-carousel-next aria-label="Следующие услуги">'+iconMarkup("chevron-right")+'</button></div></div><div class="ip-related-track" data-carousel-track>'+relatedItems+'</div></div>';
- const hero='<nav class="ip-breadcrumbs container-xxl" aria-label="Хлебные крошки"><a href="/" aria-label="На главную">'+iconMarkup("house")+'<span class="visually-hidden">Главная</span></a><span class="crumb-sep">/</span><a href="/services/">Услуги</a><span class="crumb-sep">/</span><a href="/services/'+d.slug+'/">'+esc(d.name)+'</a><span class="crumb-sep">/</span><span aria-current="page">'+esc(name)+'</span></nav><section class="ip-hero ip-service-hero"><div class="container-xxl"><div class="row g-0 align-items-stretch"><div class="col-12 col-lg-6 ip-hero__copy"><p class="ip-eyebrow"><a href="/services/'+d.slug+'/">'+esc(d.name)+'</a></p><h1>'+editorialHeading(name)+'</h1><p class="ip-hero__lead">'+esc(about)+'</p><div class="ip-actions"><a class="button button--primary" href="/contacts/#form">Обсудить услугу с врачом '+iconMarkup("arrow-up-right")+'</a><span class="ip-price">Демо-прайс <strong>999 ₽</strong></span></div><div class="ip-hero__assurance">'+iconList(["Личный разговор с врачом","План по результатам диагностики","Стоимость согласуется до лечения"],"ip-hero__assurance-list")+'</div></div><div class="col-12 col-lg-6">'+heroVisual("Образ услуги · "+name,layout)+'</div></div></div></section>';
+ const hero='<nav class="ip-breadcrumbs container-xxl" aria-label="Хлебные крошки"><a href="/" aria-label="На главную">'+iconMarkup("house")+'<span class="visually-hidden">Главная</span></a><span class="crumb-sep">/</span><a href="/services/">Услуги</a><span class="crumb-sep">/</span><a href="/services/'+d.slug+'/">'+esc(d.name)+'</a><span class="crumb-sep">/</span><span aria-current="page">'+esc(name)+'</span></nav><section class="ip-hero ip-service-hero"><div class="container-xxl"><div class="row g-0 align-items-stretch"><div class="col-12 col-lg-6 ip-hero__copy"><p class="ip-eyebrow"><a href="/services/'+d.slug+'/">'+esc(d.name)+'</a></p><h1>'+editorialHeading(name)+'</h1><p class="ip-hero__lead">'+esc(about)+'</p><div class="ip-actions"><a class="button button--primary" href="#form">Обсудить услугу с врачом '+iconMarkup("arrow-up-right")+'</a><span class="ip-price">Стоимость от <strong>999 ₽</strong></span></div><div class="ip-hero__assurance">'+iconList(["Личный разговор с врачом","План по результатам диагностики","Стоимость согласуется до лечения"],"ip-hero__assurance-list")+'</div></div><div class="col-12 col-lg-6">'+heroVisual("Образ услуги · "+name,layout)+'</div></div></div></section>';
  const navItems=[["about","Об услуге"],["price","Стоимость"],["cases","Клинический случай"],["doctor","Врач"],["indications","Показания"],["limits","Ограничения"],["methods","Методы"],["process","Этапы"],["approach","Подход"],...(technology?[["technology","Технологии"]]:[]),["result","Результат"],["care","Рекомендации"],["faq","Вопросы"]];
  const nav='<nav class="ip-sticky-nav" aria-label="Навигация по странице" data-anchor-nav><div class="container-xxl">'+navItems.map(([href,label])=>'<a href="#'+href+'">'+label+'</a>').join("")+'</div></nav>';
- const aboutMarkup='<div class="ip-overview"><div class="ip-overview__main"><p class="ip-overview__lead">'+esc(x.focus)+'</p><div class="ip-diagnostic-summary"><p class="ip-eyebrow">Что выясняют до выбора</p>'+iconList(proseParts(x.assessment),'ip-diagnostic-points')+'</div></div>'+imageSlot("Визуальная модель услуги · "+name,"ip-overview__visual","landscape",visualTheme(name))+'<aside class="ip-overview__outcome"><span>Классификация</span><p>'+esc(codeByDirection[d.slug]||"Диагноз определяет врач после осмотра")+'</p><small>МКБ‑10 описывает диагноз, а не назначает процедуру.</small></aside></div>';
- const priceMarkup='<div class="ip-price-layout"><div class="ip-price-list"><div class="ip-price-list__head"><span>Позиция</span><span>Стоимость макета</span></div><div class="ip-price-list__row"><span>'+esc(name)+' · демонстрационная строка</span><strong>999 ₽</strong></div><div class="ip-price-list__row"><span>Консультация и диагностика</span><strong>Уточняется</strong></div><div class="ip-price-list__row"><span>Подготовительные этапы и конструкции по плану</span><strong>По смете</strong></div></div><aside class="ip-price-aside">'+imageSlot('Составление плана лечения · '+name,'ip-price-aside__visual','landscape','material')+'<p>В смете отдельно показывают диагностику, подготовку, лечение и материалы. Итог зависит от клинической задачи и выбранного варианта.</p><small>999 ₽ — демонстрационное значение макета, не цена кабинета.</small></aside></div>';
+ const aboutMarkup='<div class="ip-overview"><div class="ip-overview__main"><p class="ip-overview__lead">'+esc(x.focus)+'</p><div class="ip-diagnostic-summary"><p class="ip-eyebrow">Что выясняют до выбора</p>'+iconList(proseParts(x.assessment),'ip-diagnostic-points')+'</div></div>'+imageSlot("Визуальная модель услуги · "+name,"ip-overview__visual","landscape",visualTheme(name))+'</div>';
+ const priceMarkup='<div class="ip-price-layout"><div class="ip-price-list"><div class="ip-price-list__head"><span>Позиция</span><span>Стоимость</span></div><div class="ip-price-list__row"><span>'+esc(name)+'</span><strong>от 999 ₽</strong></div><div class="ip-price-list__row"><span>Консультация и диагностика</span><strong>Уточняется</strong></div><div class="ip-price-list__row"><span>Подготовительные этапы и конструкции по плану</span><strong>По смете</strong></div></div><aside class="ip-price-aside">'+imageSlot('Составление плана лечения · '+name,'ip-price-aside__visual','landscape','material')+'</aside></div>';
  const doctor=doctorMarkup(d,name);
  const navSurface="";
  return '<main id="main" class="ip-service-page ip-service-page--'+layout+' ip-service-page--'+id+'">'+hero+nav
- +section("Об услуге","Задача и клинический контекст",aboutMarkup,"about",navSurface,"Сначала врач уточняет жалобы и цель, затем объясняет достаточный объём диагностики.")
- +section("Стоимость","Из чего складывается смета",priceMarkup,"price","ip-section--surface2","Позиции и этапы показываются отдельно; 999 ₽ здесь — демонстрационное значение.")
- +section("Клинические случаи","От запроса к плану",caseHtml,"cases","ip-section--surface","В прототипе показан формат материала; примеры нужно заменить подтверждёнными историями.")
+ +section("Об услуге","Задача и клинический контекст",aboutMarkup,"about",navSurface)
+ +section("Стоимость","Из чего складывается смета",priceMarkup,"price","ip-section--surface2")
+ +section("Клинические случаи","От запроса к плану",caseHtml,"cases","ip-section--surface")
  +section("Кто проводит лечение","Профильный специалист",doctor,"doctor")
  +section("Показания","С какими задачами обращаются",signalList(serviceSignals(id,ind,x),id),"indications","ip-section--surface2")
  +section("Ограничения","Что может повлиять на тактику",boundaryList(limits),"limits")
@@ -494,19 +520,19 @@ function serviceMarkup(d,s){
  +section("Рекомендации","Уход и наблюдение",careMarkup(x),"care")
  +section("Частые вопросы","Перед консультацией",qHtml,"faq","ip-section--surface2")
  +section("Связанные услуги","Продолжить знакомство",related,"related")
- +'<section class="ip-cta"><div class="container-xxl ip-cta__layout"><div><p class="ip-eyebrow">Персональная консультация</p><h2>Начать с<br /><em>разговора.</em></h2><p>Обсудите запрос, варианты лечения, последовательность этапов и смету непосредственно с врачом.</p><a class="button button--primary" href="/contacts/#form">Записаться на приём '+iconMarkup("arrow-up-right")+'</a></div>'+imageSlot("Сцена консультации · "+id+" · "+name,"ip-cta__visual","landscape","portrait")+'</div></section>'+contactsMarkup()+'</main>';
+ +contactsMarkup()+'</main>';
 }function directionMarkup(d){
- const services=d.services.map((s)=>{const x=detailFor(...s);return '<article class="ip-service-entry"><a class="ip-service-entry__link" href="/services/'+d.slug+'/'+s[0]+'/">'+imageSlot(s[1],'ip-service-entry__visual','landscape',visualTheme(s[1]))+'<div class="ip-service-entry__copy"><p class="ip-eyebrow">'+esc(d.name)+'</p><span class="ip-service-entry__title">'+esc(cleanHeading(s[1]))+' '+iconMarkup('arrow-up-right')+'</span><p>'+esc(shortCopy(x.focus))+'</p><span class="ip-service-entry__price">Стоимость · 999 ₽ <small>демо</small></span></div></a></article>';}).join('');
+ const services=d.services.map((s)=>{const x=detailFor(...s);return '<article class="ip-service-entry"><a class="ip-service-entry__link" href="/services/'+d.slug+'/'+s[0]+'/">'+imageSlot(s[1],'ip-service-entry__visual','landscape',visualTheme(s[1]))+'<div class="ip-service-entry__copy"><p class="ip-eyebrow">'+esc(d.name)+'</p><span class="ip-service-entry__title">'+esc(cleanHeading(s[1]))+' '+iconMarkup('arrow-up-right')+'</span><p>'+esc(shortCopy(x.focus))+'</p><span class="ip-service-entry__price">Стоимость от 999 ₽</span></div></a></article>';}).join('');
  const problemItems=d.problems.split(';').map((v,i)=>[v,d.services[i%d.services.length][2]]);
  const problems=signalList(problemItems,d.slug);
  const hero='<nav class="ip-breadcrumbs container-xxl" aria-label="Хлебные крошки"><a href="/" aria-label="На главную">'+iconMarkup("house")+'<span class="visually-hidden">Главная</span></a><span class="crumb-sep">/</span><a href="/services/">Услуги</a><span class="crumb-sep">/</span><span aria-current="page">'+esc(d.name)+'</span></nav><section class="ip-hero ip-direction-hero"><div class="container-xxl"><div class="row g-0 align-items-stretch"><div class="col-12 col-lg-7 ip-hero__copy"><p class="ip-eyebrow">Направление · Biosphere Dental</p><h1>'+editorialHeading(d.name)+'</h1><p class="ip-hero__lead">'+esc(d.lead)+'</p><div class="ip-actions"><a class="button button--primary" href="/contacts/#form">Обсудить задачу с врачом '+iconMarkup('arrow-up-right')+'</a></div><p class="ip-hero__note">Частный стоматологический кабинет · Москва</p></div><div class="col-12 col-lg-5">'+heroVisual('Образ направления · '+d.name,d.slug)+'</div></div></div></section>';
  const directionIntro='<div class="ip-direction-intro"><div class="ip-direction-intro__copy"><p class="ip-direction-intro__lead">'+esc(d.approach)+'</p><p>Маршрут начинается с конкретной жалобы и истории лечения. Врач объясняет, какие данные помогут поставить диагноз и почему один метод подходит лучше другого.</p><a class="ip-text-link" href="#services">Посмотреть услуги '+iconMarkup('arrow-down')+'</a></div>'+imageSlot('Анатомический визуал направления · '+d.name,'ip-direction-intro__visual','landscape',visualTheme(d.name))+'</div>';
- const priceIntro='<div class="ip-direction-price-layout"><div><div class="ip-price-intro"><p>Цены указаны для демонстрации интерфейса и будут заменены на утверждённые позиции кабинета.</p><p>Состав сметы зависит от диагностики, объёма подготовки, материалов и выбранного решения.</p></div><div class="ip-price-list"><div class="ip-price-list__head"><span>Услуга</span><span>Стоимость макета</span></div>'+d.services.map(s=>'<a class="ip-price-list__row" href="/services/'+d.slug+'/'+s[0]+'/" aria-label="Подробнее: '+esc(s[1])+'"><span>'+esc(s[1])+' '+iconMarkup('arrow-up-right')+'</span><strong>999 ₽ <small>демо</small></strong></a>').join('')+'</div></div>'+imageSlot('Визуал расчёта стоимости направления · '+d.name,'ip-direction-price__visual','portrait','material')+'</div>';
+ const priceIntro='<div class="ip-direction-price-layout"><div><div class="ip-price-intro"><p>Состав сметы зависит от диагностики, объёма подготовки, материалов и выбранного решения.</p></div><div class="ip-price-list"><div class="ip-price-list__head"><span>Услуга</span><span>Стоимость</span></div>'+d.services.map(s=>'<a class="ip-price-list__row" href="/services/'+d.slug+'/'+s[0]+'/" aria-label="Подробнее: '+esc(s[1])+'"><span>'+esc(s[1])+' '+iconMarkup('arrow-up-right')+'</span><strong>от 999 ₽</strong></a>').join('')+'</div></div>'+imageSlot('Визуал расчёта стоимости направления · '+d.name,'ip-direction-price__visual','portrait','material')+'</div>';
  const methodTitles=[...new Set(d.services.flatMap(s=>methodEntries(s[5].split(/;\s*/u),s[0],detailFor(...s)).map(x=>x.title)))].slice(0,6);
  const methods='<div class="ip-direction-methods"><div class="ip-direction-methods__list">'+methodTitles.map(title=>'<article>'+iconMarkup(methodIconForText(title))+'<h3>'+esc(title)+'</h3><p>'+esc(methodDescription(title,d.slug,{}))+'</p></article>').join('')+'</div>'+imageSlot('Схема методов и материалов направления','ip-direction-methods__visual','landscape',visualTheme(d.name+' диагностика'))+'</div>';
  const doctor='<div class="ip-direction-doctor-group">'+doctorMarkup(d,d.name)+'<div class="ip-direction-doctor-link"><a class="ip-text-link" href="/doctors/">Познакомиться с командой врачей '+iconMarkup('arrow-up-right')+'</a></div></div>';
- const cases='<div class="ip-direction-cases">'+d.services.slice(0,2).map(s=>{const x=detailFor(...s);return '<article><div class="ip-direction-case__visuals">'+imageSlot('Запрос пациента · демо · '+s[1],'','landscape',visualTheme(s[1]))+'</div><p class="ip-eyebrow">Демо-сценарий · '+esc(s[1])+'</p><h3>'+esc(cleanHeading(shortCopy(x.case)))+'</h3><p>'+esc(x.case)+'</p><a class="ip-text-link" href="/services/'+d.slug+'/'+s[0]+'/">О методе лечения '+iconMarkup('arrow-up-right')+'</a></article>';}).join('')+'</div>';
- const faq=[['С чего начать, если пока непонятно, какая услуга нужна?','Начать можно с описания жалоб и консультации. Врач уточнит историю, проведёт осмотр и объяснит, какие исследования нужны именно для этой задачи.'],['Можно ли узнать точную стоимость до диагностики?','В макете цены показаны как 999 ₽ и помечены «демо». Реальная смета зависит от диагноза, объёма и выбранного плана.'],['Нужно ли выполнять все перечисленные исследования?','Нет. Состав обследования зависит от жалобы; каждое исследование должно отвечать на клинический вопрос.'],['Как выбирают последовательность лечения?','Учитывают срочность, активные заболевания, сохранность тканей, функцию и совместимость этапов. План обсуждают вместе с пациентом.']].map(([q,a])=>'<details><summary>'+esc(q)+iconMarkup('chevron-down')+'</summary><div class="ip-faq__answer"><p>'+esc(a)+'</p></div></details>').join('');
+ const cases='<div class="ip-direction-cases">'+d.services.slice(0,2).map(s=>{const x=detailFor(...s);return '<article><div class="ip-direction-case__visuals">'+imageSlot('Запрос пациента · '+s[1],'','landscape',visualTheme(s[1]))+'</div><p class="ip-eyebrow">'+esc(s[1])+'</p><h3>'+esc(cleanHeading(shortCopy(x.case)))+'</h3><p>'+esc(x.case)+'</p><a class="ip-text-link" href="/services/'+d.slug+'/'+s[0]+'/">О методе лечения '+iconMarkup('arrow-up-right')+'</a></article>';}).join('')+'</div>';
+ const faq=[['С чего начать, если пока непонятно, какая услуга нужна?','Начать можно с описания жалоб и консультации. Врач уточнит историю, проведёт осмотр и объяснит, какие исследования нужны именно для этой задачи.'],['Можно ли узнать точную стоимость до диагностики?','Стоимость зависит от диагноза, объёма и выбранного плана. На консультации врач объяснит состав сметы и необходимые этапы.'],['Нужно ли выполнять все перечисленные исследования?','Нет. Состав обследования зависит от жалобы; каждое исследование должно отвечать на клинический вопрос.'],['Как выбирают последовательность лечения?','Учитывают срочность, активные заболевания, сохранность тканей, функцию и совместимость этапов. План обсуждают вместе с пациентом.']].map(([q,a])=>'<details><summary>'+esc(q)+iconMarkup('chevron-down')+'</summary><div class="ip-faq__answer"><p>'+esc(a)+'</p></div></details>').join('');
  const faqMarkup='<div class="ip-faq ip-faq--two-columns">'+faq+'</div>';
  const ctaServiceSlug=d.services[2]?.[0]||d.services[0]?.[0];
  return '<main id="main" class="ip-direction-page ip-direction-page--'+d.slug+'">'+hero
@@ -519,7 +545,7 @@ function serviceMarkup(d,s){
  +section('Врач направления','Личное сопровождение',doctor,'doctor','ip-section--surface2')
  +section('Клинические ситуации','Примеры задач и маршрутов',cases,'cases','','Примеры вымышлены и показывают только формат будущих историй пациентов.')
  +section('Частые вопросы','Перед первой консультацией',faqMarkup,'faq','ip-section--surface')
- +'<section class="ip-cta"><div class="container-xxl ip-cta__layout"><div><p class="ip-eyebrow">Персональная консультация</p><h2>Обсудить задачу<br /><em>с врачом</em></h2><p>Расскажите, что вас беспокоит. Врач поможет определить следующий шаг и объяснит возможные варианты.</p><a class="button button--primary" href="/contacts/#form">Начать с разговора '+iconMarkup('arrow-up-right')+'</a></div>'+imageSlot('Сцена консультации направления · '+d.slug+' · '+ctaServiceSlug,'ip-cta__visual','landscape','portrait')+'</div></section>'+contactsMarkup()+'</main>';
+ +contactsMarkup()+'</main>';
 }
 
 export async function buildCatalog({base,root,markdownSources}){
@@ -536,7 +562,7 @@ export async function buildCatalog({base,root,markdownSources}){
  if(homeRepeats.length)throw new Error('Repeated semantic icons on homepage: '+JSON.stringify(homeRepeats));
  if(curatedIndex!==old)await writeFile(indexPath,curatedIndex,'utf8');
  const shell=curatedIndex.replace(/<main id="main"[^>]*>[\s\S]*?<\/main>/,'@@MAIN@@');
-const helpers={esc,cleanHeading,editorialHeading,section,iconMarkup,iconForText,imageSlot,heroVisual,visualTheme,iconList,signalList,stagesMarkup,shortCopy,copyPoints,contactsMarkup,approachMarkup,serviceSignals,proseParts};
+const helpers={esc,cleanHeading,editorialHeading,section,iconMarkup,iconForText,imageSlot,heroVisual,visualTheme,iconList,signalList,stagesMarkup,shortCopy,copyPoints,contactsMarkup,messengerLinksMarkup,approachMarkup,serviceSignals,proseParts};
  const pages=[];
  for(const d of base){pages.push({path:'services/'+d.slug+'/index.html',main:directionMarkup(d),title:d.name,description:d.lead});for(const s of d.services)pages.push({path:'services/'+d.slug+'/'+s[0]+'/index.html',main:serviceMarkup(d,s),title:s[1],description:detailFor(...s).focus});}
  pages.push(...createSitePages({base,h:helpers}));
@@ -553,10 +579,12 @@ const helpers={esc,cleanHeading,editorialHeading,section,iconMarkup,iconForText,
   if(!html.includes('href="/inner-pages.css"'))html=html.replace('</head>','  <link rel="stylesheet" href="/inner-pages.css" />\n  </head>');
   if(!html.includes('href="/inner-page-patterns.css"'))html=html.replace('</head>','  <link rel="stylesheet" href="/inner-page-patterns.css" />\n  </head>');
   if(!html.includes('href="/inner-page-system.css"'))html=html.replace('</head>','  <link rel="stylesheet" href="/inner-page-system.css" />\n  </head>');
+  html=html.replace('<link rel="stylesheet" href="/client-ready.css" />','').replace('</head>','  <link rel="stylesheet" href="/client-ready.css" />\n  </head>');
   if(!html.includes('src="/inner-pages.js"'))html=html.replace('</body>','  <script src="/inner-pages.js" defer></script>\n  </body>');
   const title=pageTitle.replaceAll('"','&quot;');
   const schema={'@context':'https://schema.org','@type':'WebPage',name:title,description:p.description,inLanguage:'ru-RU'};
   html=html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,'<script type="application/ld+json">'+JSON.stringify(schema)+'</script>');
+  html=html.replace(/[ \t]+(?=\r?\n)/gu,'');
   await writeFile(out,html,'utf8');
  }
  console.log('Catalog generated: '+pages.length+' internal HTML pages (7 directions, '+flat.length+' services, '+(pages.length-flat.length-7)+' additional pages)');

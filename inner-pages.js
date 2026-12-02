@@ -105,11 +105,4 @@
     window.addEventListener("resize", update);
     update();
   });
-  document.querySelectorAll("[data-prototype-form]").forEach((form) => {
-    form.addEventListener("submit", (event) => {
-      event.preventDefault();
-      const notice = form.querySelector(".ip-form-notice");
-      if (notice) notice.textContent = "Демо-форма не отправляет данные. Для связи позвоните по номеру 8 800 555-35-55.";
-    });
-  });
 })();

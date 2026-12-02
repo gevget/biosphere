@@ -8,6 +8,7 @@ const basePath = "/biosphere";
 const entries = [
   "index.html",
   "styles.css",
+  "client-ready.css",
   "inner-page-system.css",
   "inner-page-patterns.css",
   "inner-pages.css",
@@ -20,7 +21,6 @@ const entries = [
   "doctors",
   "journal",
   "prices",
-  "privacy",
   "public",
   "services",
   "works",

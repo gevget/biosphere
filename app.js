@@ -27,12 +27,26 @@
   });
 
   document.querySelectorAll(".nav-dropdown").forEach((dropdown) => {
+    const positionPanel = () => {
+      if (!dropdown.open) return;
+      const panel = dropdown.querySelector(".nav-dropdown__panel");
+      const summary = dropdown.querySelector("summary");
+      const header = document.querySelector(".site-header");
+      if (!panel || !summary || !header) return;
+      const width = Math.min(panel.getBoundingClientRect().width || 360, window.innerWidth - 32);
+      const left = Math.max(16, Math.min(summary.getBoundingClientRect().left, window.innerWidth - width - 16));
+      panel.style.top = `${header.getBoundingClientRect().bottom}px`;
+      panel.style.left = `${left}px`;
+    };
     dropdown.addEventListener("toggle", () => {
       if (!dropdown.open) return;
       document.querySelectorAll(".nav-dropdown").forEach((other) => {
         if (other !== dropdown) other.open = false;
       });
+      positionPanel();
     });
+    window.addEventListener("resize", positionPanel);
+    window.addEventListener("scroll", positionPanel, { passive: true });
   });
 
   document.addEventListener("click", (event) => {
@@ -46,6 +60,43 @@
       document.querySelectorAll(".nav-dropdown[open]").forEach((dropdown) => { dropdown.open = false; });
       mobileNav.open = false;
     }
+  });
+
+  const contactDialog = document.querySelector("[data-contact-dialog]");
+  let contactOpener = null;
+  document.querySelectorAll("[data-contact-open]").forEach((trigger) => {
+    trigger.addEventListener("click", (event) => {
+      if (!contactDialog?.showModal) return;
+      event.preventDefault();
+      contactOpener = trigger;
+      document.querySelectorAll(".nav-dropdown[open]").forEach((dropdown) => { dropdown.open = false; });
+      if (mobileNav) mobileNav.open = false;
+      contactDialog.showModal();
+      contactDialog.querySelector("input")?.focus({ preventScroll: true });
+    });
+  });
+  contactDialog?.querySelector("[data-contact-close]")?.addEventListener("click", () => contactDialog.close());
+  contactDialog?.addEventListener("click", (event) => {
+    if (event.target === contactDialog) contactDialog.close();
+  });
+  contactDialog?.addEventListener("close", () => contactOpener?.focus({ preventScroll: true }));
+
+  document.querySelectorAll("[data-contact-form]").forEach((form) => {
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      const values = new FormData(form);
+      const lines = [
+        `Имя: ${values.get("name") || ""}`,
+        `Телефон: ${values.get("tel") || values.get("phone") || ""}`,
+        `Тема: ${values.get("topic") || ""}`,
+        `Вопрос: ${values.get("message") || ""}`,
+      ].filter((line) => !line.endsWith(": "));
+      const subject = encodeURIComponent("Запись на консультацию · Biosphere Dental");
+      const body = encodeURIComponent(lines.join("\n"));
+      const status = form.querySelector("[data-form-status]");
+      if (status) status.textContent = "Открылось почтовое приложение с заполненным запросом. Проверьте письмо и отправьте его.";
+      window.location.href = `mailto:info@biospheredental.ru?subject=${subject}&body=${body}`;
+    });
   });
 
   document.querySelectorAll("[data-slider]").forEach((slider) => {
