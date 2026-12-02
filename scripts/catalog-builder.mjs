@@ -1,10 +1,120 @@
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { detailFor } from "../content/service-expansions.mjs";
 import { createSitePages } from "./site-pages.mjs";
 import { curateContentIcons, findRepeatedContentIcons, normalizeIconAssets } from "./icon-curation.mjs";
 
 const esc=s=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+let activeImageAssets={services:[],directions:[],files:new Set()};
+function assetForLabel(label,role="card"){
+ const value=String(label||"").toLocaleLowerCase("ru");
+ const image=(file)=>activeImageAssets.files.has(file)?"/public/images/renders/"+file:"";
+ const directionImageSlug=(slug)=>({"aesthetic-dentistry":"aesthetic","dental-treatment":"treatment","diagnostics":"diagnostics"}[slug]||slug);
+ const serviceForLabel=()=>activeImageAssets.services.find(item=>value.includes(item.slug)||value.includes(item.name.toLocaleLowerCase("ru")));
+ const service=serviceForLabel();
+ const caseFamily=service?({"aesthetic-dentistry":"aesthetic","prosthodontics":"total-reconstruction","gnathology":"gnathology","dental-treatment":"treatment","hygiene":"hygiene","children":"children","diagnostics":"diagnostics"}[service.direction]):"";
+ const caseStage=/^(исходная ситуация|запрос пациента)/u.test(value)?"start":/^(этап плана|обсуждение плана|план лечения)/u.test(value)?"plan":"";
+ if(value.startsWith("сцена консультации · ")&&service){const path=image("bd-cta-service-"+service.slug+"-3x2-v01.png");if(path)return path;}
+ if(value.startsWith("сцена консультации направления · ")&&service){const path=image("bd-cta-service-"+service.slug+"-3x2-v01.png");if(path)return path;}
+ if(value.startsWith("сцена консультации кабинета")||value.startsWith("визуал личной консультации кабинета")){const path=image("bd-cta-service-initial-consult-3x2-v01.png");if(path)return path;}
+ if(value.startsWith("сцена консультации технологий")){const path=image("bd-tech-scanner-3x2-v01.png");if(path)return path;}
+ if(value.startsWith("сцена консультации контакты")||value.startsWith("визуал контактов")||value.startsWith("вход и пространство кабинета")){const path=image("bd-contact-wayfinding-4x5-v01.png")||image("bd-contact-wayfinding-16x9-v01.png");if(path)return path;}
+ if(value.startsWith("рендер цифрового сканера")){const path=image("bd-tech-scanner-4x5-v01.png");if(path)return path;}
+ if(value.startsWith("сцена консультации журнала")||value.startsWith("сцена консультации статьи · ")){const file=/дет|children/u.test(value)?"bd-svc-child-consult-1x1-v01.png":/внчс|сустав|bite/u.test(value)?"bd-svc-tmj-diagnostics-1x1-v01.png":/профилакти|prevention/u.test(value)?"bd-svc-professional-cleaning-1x1-v01.png":service?"bd-cta-service-"+service.slug+"-3x2-v01.png":"bd-journal-editorial-16x9-v01.png";const path=image(file);if(path)return path;}
+ if(value.startsWith("клинический материал · демо")||value.startsWith("кадры клинического случая · демо")){
+  if(service){const path=image("bd-svc-"+service.slug+"-1x1-v01.png");if(path)return path;}
+ }
+ if(value.startsWith("запрос пациента · демо · ")&&service){const path=image("bd-cta-service-"+service.slug+"-3x2-v01.png");if(path)return path;}
+ if(caseFamily&&caseStage){
+  const file="bd-case-"+caseFamily+"-"+caseStage+"-1x1-v01.png";
+  const versioned=caseStage==="start"&&caseFamily==="treatment"?image("bd-case-treatment-start-1x1-v02.png"):caseStage==="plan"&&caseFamily==="diagnostics"?image("bd-case-diagnostics-plan-1x1-v02.png"):image(file);
+  if(versioned)return versioned;
+ }
+ if(/^(сцена разговора с врачом|разговор пациента с врачом|подготовка к разговору с врачом|обсуждение вопроса с врачом|врач и пациент на консультации|сцена консультации)/u.test(value)){
+  const path=image("bd-about-consultation-4x5-v01.png")||image("bd-home-cabinet-background-1x1-v01.png");if(path)return path;
+ }
+ if(value.startsWith("визуал контактов ·")||value.startsWith("вход и пространство кабинета")){const path=image("bd-contact-wayfinding-16x9-v01.png");if(path)return path;}
+ if(value==="структура стоматологического прайса"){
+  const path=image("bd-direction-overview-16x9-v01.png");if(path)return path;
+ }
+ if(value.startsWith("образ рубрики · ")){
+  const file=/лечение детей/u.test(value)?"bd-dir-children-1x1-v01.png":/прикус и внчс/u.test(value)?"bd-dir-gnathology-1x1-v01.png":/профилактика и уход/u.test(value)?"bd-dir-hygiene-1x1-v01.png":"bd-dir-aesthetic-1x1-v01.png";
+  const path=image(file);if(path)return path;
+ }
+ if(value.startsWith("место для иллюстрации рубрики · ")){
+  const file=/лечение детей/u.test(value)?"bd-case-children-plan-1x1-v01.png":/прикус и внчс/u.test(value)?"bd-case-gnathology-plan-1x1-v01.png":/профилактика и уход/u.test(value)?"bd-case-hygiene-plan-1x1-v01.png":"bd-case-aesthetic-plan-1x1-v01.png";
+  const path=image(file);if(path)return path;
+ }
+ if(value==="образ стоматологических направлений"){
+  const path=image("bd-direction-overview-16x9-v01.png");if(path)return path;
+ }
+ if(value.startsWith("образ направления · ")||value.startsWith("визуал направления · ")){
+  const direction=activeImageAssets.directions.find(item=>value.includes(item.name.toLocaleLowerCase("ru")));
+  if(direction){const assetSlug=directionImageSlug(direction.slug);const file=assetSlug==="diagnostics"?"bd-dir-diagnostics-1x1-v02.png":"bd-dir-"+assetSlug+"-1x1-v01.png";const path=image(file);if(path)return path;}
+ }
+ if(value.startsWith("анатомический визуал направления · ")){
+  const direction=activeImageAssets.directions.find(item=>value.includes(item.name.toLocaleLowerCase("ru")));
+  const file=direction?({"aesthetic-dentistry":"bd-journey-face-analysis-v01.png","prosthodontics":"bd-tech-implant-cross-section-16x9-v02.png","gnathology":"bd-journey-tmj-movement-v01.png","dental-treatment":"bd-journey-jaw-anatomy-v01.png","hygiene":"bd-journey-digital-scan-v01.png","children":"bd-case-children-plan-1x1-v01.png","diagnostics":"bd-journey-digital-scan-v01.png"}[direction.slug]):"";
+  const path=file?image(file):"";if(path)return path;
+ }
+ if(/кабинет|интерьер|команда врачей|пространство кабинета/u.test(value)){
+  const path=image("bd-home-cabinet-background-1x1-v01.png");if(path)return path;
+ }
+ if(value.startsWith("пространство biosphere dental")){const path=image("bd-about-chair-4x5-v01.png");if(path)return path;}
+ if(value.startsWith("врач и пациент на консультации")){const path=image("bd-about-consultation-4x5-v01.png");if(path)return path;}
+ if(value.startsWith("интерьер кабинета")){const path=image("bd-home-cabinet-background-1x1-v01.png");if(path)return path;}
+ if(value.startsWith("деталь оборудования")){const path=image("bd-tech-scanner-4x5-v01.png");if(path)return path;}
+ if(/редакцион|иллюстрац|обложк|рубрика|статьи журнала/u.test(value)){
+  let file="";
+  if(/первый визит ребёнка|первый визит ребенка/u.test(value))file="bd-svc-child-consult-1x1-v01.png";
+  else if(/молочные зубы|смена зубного ряда/u.test(value))file="bd-svc-primary-teeth-1x1-v01.png";
+  else if(/профилактика кариеса у детей/u.test(value))file="bd-svc-child-cleaning-1x1-v01.png";
+  else if(/щелчок в суставе/u.test(value))file="bd-svc-tmj-diagnostics-1x1-v01.png";
+  else if(/стираемость и нагрузка/u.test(value))file="bd-svc-bite-height-1x1-v01.png";
+  else if(/боль при жевании/u.test(value))file="bd-svc-gnathologist-consult-1x1-v01.png";
+  else if(/профессиональная чистка/u.test(value))file="bd-svc-professional-cleaning-1x1-v01.png";
+  else if(/зубной камень/u.test(value))file="bd-svc-tartar-removal-1x1-v01.png";
+  else if(/уход между визитами/u.test(value))file="bd-svc-remineralization-1x1-v01.png";
+  else if(/диагностическ|первичный приём|первичный прием/u.test(value))file="bd-journey-digital-model-v01.png";
+  else if(/не устраивает эстетика улыбки|эстетика улыбки/u.test(value))file="bd-journal-aesthetic-16x9-v01.png";
+  else if(/неправильный прикус|прикус и внчс|щелчок в сустав/u.test(value))file="bd-journal-bite-16x9-v01.png";
+  else if(/стираемость зубов|стёртые поверхности|стертые поверхности/u.test(value))file="bd-journal-wear-16x9-v01.png";
+  else if(/разрушенные зубы|скол|поврежд/u.test(value))file="bd-journal-restoration-16x9-v01.png";
+  else if(/отсутствие зубов|восстановление функции/u.test(value))file="bd-journal-missing-teeth-16x9-v01.png";
+  else if(/лечение детей|детская стоматология/u.test(value))file="bd-dir-children-1x1-v01.png";
+  else if(/профилактика и уход/u.test(value))file="bd-dir-hygiene-1x1-v01.png";
+  else if(/прикус|внчс|сустав/u.test(value))file="bd-journal-bite-16x9-v01.png";
+  else if(/стираем/u.test(value))file="bd-journal-wear-16x9-v01.png";
+  else if(/отсутствие зуб|протезир/u.test(value))file="bd-journal-missing-teeth-16x9-v01.png";
+  else if(/разрушен|кариес|скол/u.test(value))file="bd-journal-restoration-16x9-v01.png";
+  else file="bd-journal-editorial-16x9-v01.png";
+  const path=image(file);if(path)return path;
+ }
+ if(value.startsWith("визуальная модель услуги · ")){
+  if(service){const file="bd-case-"+caseFamily+"-plan-1x1-v01.png",versioned=caseFamily==="diagnostics"?"bd-case-diagnostics-plan-1x1-v02.png":file;const path=image(versioned)||image(file);if(path)return path;}
+ }
+ if(value.startsWith("составление плана лечения · ")){const file=service&&["total-reconstruction","digital-scan","comprehensive-diagnostics","functional-diagnostics"].includes(service.slug)?"bd-journey-milling-v01.png":"bd-journey-digital-scan-v01.png",path=image(file);if(path)return path;}
+ if(value.startsWith("визуал персонального плана · ")||value.startsWith("персональный план · ")){const path=image("bd-journey-digital-model-v01.png");if(path)return path;}
+ if(value.startsWith("визуал расчёта стоимости направления · ")){const path=image("bd-journey-milling-v01.png");if(path)return path;}
+ if(value==="схема методов и материалов направления"){const path=image("bd-journey-bite-contact-v01.png");if(path)return path;}
+ if(value==="цифровая модель данных"||value==="технологическая схема диагностики"){const path=image("bd-journey-digital-scan-v01.png");if(path)return path;}
+ if(/схема диагностики и визуализации|диагностический этап|деталь оборудования/u.test(value)){const path=image("bd-journey-digital-scan-v01.png");if(path)return path;}
+ if(value.startsWith("схема результата · ")){const path=image("bd-journey-finished-smile-v02.png")||image("bd-journey-finished-smile-v01.png");if(path)return path;}
+ if(value.startsWith("визуальная модель вариантов · ")&&/total-reconstruction/u.test(value)){
+  const path=image("bd-journey-bite-contact-v01.png");if(path)return path;
+ }
+ if(value.startsWith("визуальная модель вариантов · ")){
+  if(service){const path=image("bd-journey-bite-contact-v01.png");if(path)return path;}
+ }
+ if(value.startsWith("визуал · ")&&service){const path=image("bd-svc-"+service.slug+"-1x1-v01.png");if(path)return path;}
+ if(value.startsWith("визуализация технологии · ")||value.startsWith("визуал · ")){
+  const path=/сустав|внчс|функциональн/u.test(value)?image("bd-journey-tmj-movement-v01.png"):/скан|диагност|изображ/u.test(value)?image("bd-journey-digital-scan-v01.png"):/моделир|улыбк/u.test(value)?image("bd-journey-face-analysis-v01.png"):/материал|конструкц|фрезер/u.test(value)?image("bd-tech-implant-cross-section-16x9-v02.png"):image("bd-journal-editorial-16x9-v01.png");
+  if(path)return path;
+ }
+ const fallbackService=activeImageAssets.services.find(item=>role==="hero"?value.startsWith("образ услуги · ")&&value.includes(item.name.toLocaleLowerCase("ru")):value===item.name.toLocaleLowerCase("ru")||value.startsWith("визуал услуги · ")&&value.includes(item.name.toLocaleLowerCase("ru")));
+ const path=fallbackService?"/public/images/renders/bd-svc-"+fallbackService.slug+"-1x1-v01.png":"";
+ return path&&activeImageAssets.files.has(path.split("/").at(-1))?path:"";
+}
 const cleanHeading=s=>String(s).trim().replace(/[.!?…]+$/u,"");
 const editorialHeading=s=>{
  const words=cleanHeading(s).split(/\s+/u).filter(Boolean);
@@ -137,7 +247,9 @@ function imageSlot(label,cls="",ratio="landscape",theme="") {
  const visual=theme||visualTheme(label);
  const seed=[...String(label)].reduce((hash,char)=>(hash*31+char.charCodeAt(0))>>>0,7);
  const variation=seed%4+1;
- return '<figure class="ip-image-slot ip-image-slot--'+ratio+' ip-image-slot--'+visual+' ip-image-slot--scene-v'+variation+' '+cls+'" role="img" aria-label="'+esc(label)+'"><span class="ip-image-slot__scene" aria-hidden="true"><span class="ip-image-slot__object"></span><span class="ip-image-slot__plane"></span><span class="ip-image-slot__halo"></span></span><figcaption class="ip-image-slot__caption"><span>'+esc(label)+'</span><small>'+ratios[ratio]+'</small></figcaption></figure>';
+ const asset=assetForLabel(label,"card");
+ const media=asset?'<img class="ip-image-slot__asset" src="'+asset+'" alt="" loading="lazy" decoding="async">':'<span class="ip-image-slot__scene" aria-hidden="true"><span class="ip-image-slot__object"></span><span class="ip-image-slot__plane"></span><span class="ip-image-slot__halo"></span></span>';
+ return '<figure class="ip-image-slot ip-image-slot--'+ratio+' ip-image-slot--'+visual+' ip-image-slot--scene-v'+variation+(asset?' ip-image-slot--filled':'')+' '+cls+'" role="img" aria-label="'+esc(label)+'">'+media+'<figcaption class="ip-image-slot__caption"><span>'+esc(label)+'</span><small>'+ratios[ratio]+'</small></figcaption></figure>';
 }
 function shortCopy(text){const first=String(text).split(/(?<=[.!?])\s+/)[0]||text;return first.length>150?first.slice(0,147).replace(/\s+\S*$/u,"")+"…":first;}
 const signalContent={
@@ -275,7 +387,10 @@ function boundaryList(text){
  return '<div class="ip-restriction-list">'+parts.map(v=>'<article class="ip-restriction-row">'+iconMarkup(iconForText(v),'ip-restriction-icon')+'<div class="ip-restriction-copy"><span>'+restrictionLabel(v)+'</span><p>'+esc(v)+'</p></div></article>').join("")+'</div>';
 }
 function heroVisual(label,theme){
- return '<figure class="ip-visual ip-visual--portrait ip-visual--'+theme+'" role="img" aria-label="'+esc(label)+'"><span class="ip-visual__atmosphere" aria-hidden="true"></span><span class="ip-visual__object" aria-hidden="true"></span><figcaption class="ip-visual__label"><span>'+esc(label)+'</span><span>Место для 3D-рендера · 4:5</span></figcaption></figure>';
+ const asset=assetForLabel(label,"hero");
+ const media=asset?'<img class="ip-visual__asset" src="'+asset+'" alt="" loading="eager" decoding="async">':'<span class="ip-visual__atmosphere" aria-hidden="true"></span><span class="ip-visual__object" aria-hidden="true"></span>';
+ const ratio=asset?(asset.match(/-(13x17|4x5|16x9|3x2|1x1)-/u)?.[1]?.replace("x",":")||"1:1"):String(label).toLocaleLowerCase("ru").includes("портрет")?"4:5":"1:1";
+ return '<figure class="ip-visual ip-visual--portrait ip-visual--'+theme+(asset?' ip-visual--filled':'')+'" role="img" aria-label="'+esc(label)+'">'+media+'<figcaption class="ip-visual__label"><span>'+esc(label)+'</span><span>'+(asset?'PNG без фона · '+ratio:'Место для 3D-рендера · '+ratio)+'</span></figcaption></figure>';
 }
 function iconList(items,cls=""){
  const chooseIcon=cls.includes("technology")?technologyIconForText:cls.includes("approach")?methodIconForText:iconForText;
@@ -330,7 +445,7 @@ function doctorMarkup(d,name){
  const role=d.slug==="diagnostics"?"Специалист по диагностике":d.slug==="dental-treatment"||d.slug==="hygiene"||d.slug==="children"?"Врач-стоматолог-терапевт":"Врач-стоматолог-ортопед";
  const slug=role.includes("диагностике")?"diagnostics-specialist":role.includes("терапевт")?"therapist":"orthopedist";
  const copy='Врач разбирает запрос, объясняет возможные варианты и согласует последовательность работы. На каждом этапе пациент может задать вопросы о цели, ограничениях, стоимости и последующем контроле.';
- return '<div class="ip-doctor-callout">'+imageSlot('Портрет профильного врача','ip-doctor-callout__visual','portrait','portrait')+'<div class="ip-doctor-callout__copy"><p class="ip-doctor-role">'+esc(role)+' · '+esc(name)+'</p><h3>Личное сопровождение на всём маршруте</h3><p>'+copy+'</p>'+iconList(["Личный разбор жалобы","Объяснение вариантов лечения","Согласование этапов и контроля"],'ip-doctor-points')+'<a class="ip-text-link" href="/doctors/'+slug+'/">О специалисте '+iconMarkup("arrow-up-right")+'</a></div></div>';
+ return '<div class="ip-doctor-callout">'+imageSlot('Портрет профильного врача · '+role,'ip-doctor-callout__visual','portrait','portrait')+'<div class="ip-doctor-callout__copy"><p class="ip-doctor-role">'+esc(role)+' · '+esc(name)+'</p><h3>Личное сопровождение на всём маршруте</h3><p>'+copy+'</p>'+iconList(["Личный разбор жалобы","Объяснение вариантов лечения","Согласование этапов и контроля"],'ip-doctor-points')+'<a class="ip-text-link" href="/doctors/'+slug+'/">О специалисте '+iconMarkup("arrow-up-right")+'</a></div></div>';
 }
 function contactsMarkup(){
  return "";
@@ -354,10 +469,10 @@ function serviceMarkup(d,s){
  const technology=technologyMarkup(id,name);
  const faq=x.faq.concat([["Что может изменить тактику?",limits],["Можно ли выбрать лечение по фотографии?","Фото помогает сформулировать запрос, но диагноз и метод определяют по осмотру и исследованиям по показаниям."],["Сколько стоит услуга?","999 ₽ — демонстрационное значение макета, не действующая цена."]]);
  const qHtml='<div class="ip-faq ip-faq--two-columns">'+faq.map(([q,a])=>'<details><summary>'+esc(q)+iconMarkup("chevron-down")+'</summary><div class="ip-faq__answer"><p>'+esc(a)+'</p></div></details>').join("")+'</div>';
- const caseHtml='<div class="ip-case-study"><div class="ip-case-study__visuals">'+imageSlot("Исходная ситуация · демо","ip-case-study__frame","square",visualTheme(name))+imageSlot("Этап плана · демо","ip-case-study__frame","square",visualTheme(name))+'</div><div class="ip-case-study__caption"><p>'+esc(x.case)+'</p><p><strong>Демо-сценарий.</strong> Заменить подтверждённым клиническим материалом и согласованными фотографиями.</p></div></div>';
+ const caseHtml='<div class="ip-case-study"><div class="ip-case-study__visuals">'+imageSlot("Исходная ситуация · демо · "+id,"ip-case-study__frame","landscape",visualTheme(name))+'</div><div class="ip-case-study__caption"><p>'+esc(x.case)+'</p><p><strong>Демо-сценарий.</strong> Заменить подтверждённым клиническим материалом и согласованными фотографиями.</p></div></div>';
  const relatedItems=d.services.filter(a=>a[0]!==id).slice(0,5).map(a=>'<a class="ip-related-card" href="/services/'+d.slug+'/'+a[0]+'/">'+imageSlot(a[1],'ip-related-card__visual','landscape',visualTheme(a[1]))+'<span class="ip-related-card__title">'+esc(cleanHeading(a[1]))+'</span><span class="ip-related-card__copy">'+esc(shortCopy(a[2]))+'</span>'+iconMarkup("arrow-up-right")+'</a>').join("");
  const related='<div class="ip-related-carousel" data-carousel><div class="ip-related-carousel__head"><p>По теме этой услуги</p><div class="ip-related-carousel__controls"><button class="ip-slider-button" type="button" data-carousel-prev aria-label="Предыдущие услуги">'+iconMarkup("chevron-left")+'</button><button class="ip-slider-button" type="button" data-carousel-next aria-label="Следующие услуги">'+iconMarkup("chevron-right")+'</button></div></div><div class="ip-related-track" data-carousel-track>'+relatedItems+'</div></div>';
- const hero='<nav class="ip-breadcrumbs container-xxl" aria-label="Хлебные крошки"><a href="/" aria-label="На главную">'+iconMarkup("house")+'<span class="visually-hidden">Главная</span></a><span class="crumb-sep">/</span><a href="/services/">Услуги</a><span class="crumb-sep">/</span><a href="/services/'+d.slug+'/">'+esc(d.name)+'</a><span class="crumb-sep">/</span><span aria-current="page">'+esc(name)+'</span></nav><section class="ip-hero"><div class="container-xxl"><div class="row g-0 align-items-stretch"><div class="col-12 col-lg-7 ip-hero__copy"><p class="ip-eyebrow"><a href="/services/'+d.slug+'/">'+esc(d.name)+'</a></p><h1>'+editorialHeading(name)+'</h1><p class="ip-hero__lead">'+esc(about)+'</p><div class="ip-actions"><a class="button button--primary" href="/contacts/#form">Обсудить услугу с врачом '+iconMarkup("arrow-up-right")+'</a><span class="ip-price">Демо-прайс <strong>999 ₽</strong></span></div><div class="ip-hero__assurance">'+iconList(["Личный разговор с врачом","План по результатам диагностики","Стоимость согласуется до лечения"],"ip-hero__assurance-list")+'</div></div><div class="col-12 col-lg-5">'+heroVisual("Образ услуги · "+name,layout)+'</div></div></div></section>';
+ const hero='<nav class="ip-breadcrumbs container-xxl" aria-label="Хлебные крошки"><a href="/" aria-label="На главную">'+iconMarkup("house")+'<span class="visually-hidden">Главная</span></a><span class="crumb-sep">/</span><a href="/services/">Услуги</a><span class="crumb-sep">/</span><a href="/services/'+d.slug+'/">'+esc(d.name)+'</a><span class="crumb-sep">/</span><span aria-current="page">'+esc(name)+'</span></nav><section class="ip-hero ip-service-hero"><div class="container-xxl"><div class="row g-0 align-items-stretch"><div class="col-12 col-lg-6 ip-hero__copy"><p class="ip-eyebrow"><a href="/services/'+d.slug+'/">'+esc(d.name)+'</a></p><h1>'+editorialHeading(name)+'</h1><p class="ip-hero__lead">'+esc(about)+'</p><div class="ip-actions"><a class="button button--primary" href="/contacts/#form">Обсудить услугу с врачом '+iconMarkup("arrow-up-right")+'</a><span class="ip-price">Демо-прайс <strong>999 ₽</strong></span></div><div class="ip-hero__assurance">'+iconList(["Личный разговор с врачом","План по результатам диагностики","Стоимость согласуется до лечения"],"ip-hero__assurance-list")+'</div></div><div class="col-12 col-lg-6">'+heroVisual("Образ услуги · "+name,layout)+'</div></div></div></section>';
  const navItems=[["about","Об услуге"],["price","Стоимость"],["cases","Клинический случай"],["doctor","Врач"],["indications","Показания"],["limits","Ограничения"],["methods","Методы"],["process","Этапы"],["approach","Подход"],...(technology?[["technology","Технологии"]]:[]),["result","Результат"],["care","Рекомендации"],["faq","Вопросы"]];
  const nav='<nav class="ip-sticky-nav" aria-label="Навигация по странице" data-anchor-nav><div class="container-xxl">'+navItems.map(([href,label])=>'<a href="#'+href+'">'+label+'</a>').join("")+'</div></nav>';
  const aboutMarkup='<div class="ip-overview"><div class="ip-overview__main"><p class="ip-overview__lead">'+esc(x.focus)+'</p><div class="ip-diagnostic-summary"><p class="ip-eyebrow">Что выясняют до выбора</p>'+iconList(proseParts(x.assessment),'ip-diagnostic-points')+'</div></div>'+imageSlot("Визуальная модель услуги · "+name,"ip-overview__visual","landscape",visualTheme(name))+'<aside class="ip-overview__outcome"><span>Классификация</span><p>'+esc(codeByDirection[d.slug]||"Диагноз определяет врач после осмотра")+'</p><small>МКБ‑10 описывает диагноз, а не назначает процедуру.</small></aside></div>';
@@ -379,7 +494,7 @@ function serviceMarkup(d,s){
  +section("Рекомендации","Уход и наблюдение",careMarkup(x),"care")
  +section("Частые вопросы","Перед консультацией",qHtml,"faq","ip-section--surface2")
  +section("Связанные услуги","Продолжить знакомство",related,"related")
- +'<section class="ip-cta"><div class="container-xxl ip-cta__layout"><div><p class="ip-eyebrow">Персональная консультация</p><h2>Начать с<br /><em>разговора.</em></h2><p>Обсудите запрос, варианты лечения, последовательность этапов и смету непосредственно с врачом.</p><a class="button button--primary" href="/contacts/#form">Записаться на приём '+iconMarkup("arrow-up-right")+'</a></div>'+imageSlot("Сцена разговора с врачом","ip-cta__visual","landscape","portrait")+'</div></section>'+contactsMarkup()+'</main>';
+ +'<section class="ip-cta"><div class="container-xxl ip-cta__layout"><div><p class="ip-eyebrow">Персональная консультация</p><h2>Начать с<br /><em>разговора.</em></h2><p>Обсудите запрос, варианты лечения, последовательность этапов и смету непосредственно с врачом.</p><a class="button button--primary" href="/contacts/#form">Записаться на приём '+iconMarkup("arrow-up-right")+'</a></div>'+imageSlot("Сцена консультации · "+id+" · "+name,"ip-cta__visual","landscape","portrait")+'</div></section>'+contactsMarkup()+'</main>';
 }function directionMarkup(d){
  const services=d.services.map((s)=>{const x=detailFor(...s);return '<article class="ip-service-entry"><a class="ip-service-entry__link" href="/services/'+d.slug+'/'+s[0]+'/">'+imageSlot(s[1],'ip-service-entry__visual','landscape',visualTheme(s[1]))+'<div class="ip-service-entry__copy"><p class="ip-eyebrow">'+esc(d.name)+'</p><span class="ip-service-entry__title">'+esc(cleanHeading(s[1]))+' '+iconMarkup('arrow-up-right')+'</span><p>'+esc(shortCopy(x.focus))+'</p><span class="ip-service-entry__price">Стоимость · 999 ₽ <small>демо</small></span></div></a></article>';}).join('');
  const problemItems=d.problems.split(';').map((v,i)=>[v,d.services[i%d.services.length][2]]);
@@ -390,9 +505,10 @@ function serviceMarkup(d,s){
  const methodTitles=[...new Set(d.services.flatMap(s=>methodEntries(s[5].split(/;\s*/u),s[0],detailFor(...s)).map(x=>x.title)))].slice(0,6);
  const methods='<div class="ip-direction-methods"><div class="ip-direction-methods__list">'+methodTitles.map(title=>'<article>'+iconMarkup(methodIconForText(title))+'<h3>'+esc(title)+'</h3><p>'+esc(methodDescription(title,d.slug,{}))+'</p></article>').join('')+'</div>'+imageSlot('Схема методов и материалов направления','ip-direction-methods__visual','landscape',visualTheme(d.name+' диагностика'))+'</div>';
  const doctor='<div class="ip-direction-doctor-group">'+doctorMarkup(d,d.name)+'<div class="ip-direction-doctor-link"><a class="ip-text-link" href="/doctors/">Познакомиться с командой врачей '+iconMarkup('arrow-up-right')+'</a></div></div>';
- const cases='<div class="ip-direction-cases">'+d.services.slice(0,2).map(s=>{const x=detailFor(...s);return '<article><div class="ip-direction-case__visuals">'+imageSlot('Запрос пациента · демо · '+s[1],'','landscape',visualTheme(s[1]))+imageSlot('Обсуждение плана · демо · '+s[1],'','square',visualTheme(s[1]))+'</div><p class="ip-eyebrow">Демо-сценарий · '+esc(s[1])+'</p><h3>'+esc(cleanHeading(shortCopy(x.case)))+'</h3><p>'+esc(x.case)+'</p><a class="ip-text-link" href="/services/'+d.slug+'/'+s[0]+'/">О методе лечения '+iconMarkup('arrow-up-right')+'</a></article>';}).join('')+'</div>';
+ const cases='<div class="ip-direction-cases">'+d.services.slice(0,2).map(s=>{const x=detailFor(...s);return '<article><div class="ip-direction-case__visuals">'+imageSlot('Запрос пациента · демо · '+s[1],'','landscape',visualTheme(s[1]))+'</div><p class="ip-eyebrow">Демо-сценарий · '+esc(s[1])+'</p><h3>'+esc(cleanHeading(shortCopy(x.case)))+'</h3><p>'+esc(x.case)+'</p><a class="ip-text-link" href="/services/'+d.slug+'/'+s[0]+'/">О методе лечения '+iconMarkup('arrow-up-right')+'</a></article>';}).join('')+'</div>';
  const faq=[['С чего начать, если пока непонятно, какая услуга нужна?','Начать можно с описания жалоб и консультации. Врач уточнит историю, проведёт осмотр и объяснит, какие исследования нужны именно для этой задачи.'],['Можно ли узнать точную стоимость до диагностики?','В макете цены показаны как 999 ₽ и помечены «демо». Реальная смета зависит от диагноза, объёма и выбранного плана.'],['Нужно ли выполнять все перечисленные исследования?','Нет. Состав обследования зависит от жалобы; каждое исследование должно отвечать на клинический вопрос.'],['Как выбирают последовательность лечения?','Учитывают срочность, активные заболевания, сохранность тканей, функцию и совместимость этапов. План обсуждают вместе с пациентом.']].map(([q,a])=>'<details><summary>'+esc(q)+iconMarkup('chevron-down')+'</summary><div class="ip-faq__answer"><p>'+esc(a)+'</p></div></details>').join('');
  const faqMarkup='<div class="ip-faq ip-faq--two-columns">'+faq+'</div>';
+ const ctaServiceSlug=d.services[2]?.[0]||d.services[0]?.[0];
  return '<main id="main" class="ip-direction-page ip-direction-page--'+d.slug+'">'+hero
  +section('О направлении','Сначала — задача пациента',directionIntro,'about','ip-section--surface2','Подход зависит от причины обращения, состояния тканей и ожидаемого результата.')
  +section('Услуги направления','Выберите тему для знакомства','<div class="ip-service-entry-grid">'+services+'</div>','services','ip-section--surface')
@@ -403,10 +519,12 @@ function serviceMarkup(d,s){
  +section('Врач направления','Личное сопровождение',doctor,'doctor','ip-section--surface2')
  +section('Клинические ситуации','Примеры задач и маршрутов',cases,'cases','','Примеры вымышлены и показывают только формат будущих историй пациентов.')
  +section('Частые вопросы','Перед первой консультацией',faqMarkup,'faq','ip-section--surface')
- +'<section class="ip-cta"><div class="container-xxl ip-cta__layout"><div><p class="ip-eyebrow">Персональная консультация</p><h2>Обсудить задачу<br /><em>с врачом</em></h2><p>Расскажите, что вас беспокоит. Врач поможет определить следующий шаг и объяснит возможные варианты.</p><a class="button button--primary" href="/contacts/#form">Начать с разговора '+iconMarkup('arrow-up-right')+'</a></div>'+imageSlot('Сцена консультации · '+d.name,'ip-cta__visual','landscape','portrait')+'</div></section>'+contactsMarkup()+'</main>';
+ +'<section class="ip-cta"><div class="container-xxl ip-cta__layout"><div><p class="ip-eyebrow">Персональная консультация</p><h2>Обсудить задачу<br /><em>с врачом</em></h2><p>Расскажите, что вас беспокоит. Врач поможет определить следующий шаг и объяснит возможные варианты.</p><a class="button button--primary" href="/contacts/#form">Начать с разговора '+iconMarkup('arrow-up-right')+'</a></div>'+imageSlot('Сцена консультации направления · '+d.slug+' · '+ctaServiceSlug,'ip-cta__visual','landscape','portrait')+'</div></section>'+contactsMarkup()+'</main>';
 }
 
 export async function buildCatalog({base,root,markdownSources}){
+ const renderFiles=await readdir(resolve(root,'public/images/renders')).catch(()=>[]);
+ activeImageAssets={services:base.flatMap(d=>d.services.map(s=>({slug:s[0],name:s[1],direction:d.slug}))).sort((a,b)=>b.name.length-a.name.length),directions:base.map(d=>({slug:d.slug,name:d.name})).sort((a,b)=>b.name.length-a.name.length),files:new Set(renderFiles)};
  await normalizeIconAssets(root);
  const flat=base.flatMap(d=>d.services.map(s=>({d,s})));
  for(const d of base){const dirFile=resolve(root,'content/directions/'+d.slug+'.md');await mkdir(dirname(dirFile),{recursive:true});await writeFile(dirFile,directionMarkdown(d,markdownSources),'utf8');for(const s of d.services){const file=resolve(root,'content/services/'+d.slug+'/'+s[0]+'.md');await mkdir(dirname(file),{recursive:true});await writeFile(file,serviceMarkdown(d,s,markdownSources),'utf8');}}
