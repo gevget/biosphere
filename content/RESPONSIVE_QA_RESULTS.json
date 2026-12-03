@@ -32,5 +32,30 @@
     "article table of contents"
   ],
   "lastValidRouteConsoleErrors": 0,
-  "lastValidRoutePageErrors": 0
+  "lastValidRoutePageErrors": 0,
+  "targetedPatientJourneyRetest": {
+    "page": "/",
+    "viewports": [
+      { "width": 320, "height": 568, "device": "small mobile viewport" },
+      { "width": 360, "height": 640, "device": "compact mobile viewport" },
+      { "width": 375, "height": 812, "device": "iPhone 13 mini CSS layout size" },
+      { "width": 390, "height": 844, "device": "standard iPhone CSS layout size" },
+      { "width": 430, "height": 932, "device": "large iPhone CSS layout size" }
+    ],
+    "journeyStatesPerViewport": 8,
+    "stateChecks": 40,
+    "checks": [
+      "image is above copy",
+      "active image loads",
+      "step heading and description fit their boxes",
+      "progress line stays clear of step navigation",
+      "copy stays above progress line",
+      "header and journey controls stay within viewport"
+    ],
+    "failedStates": 0,
+    "screenshots": [
+      "content/qa-mobile-journey-320x568.png",
+      "content/qa-mobile-journey-375x812.png"
+    ]
+  }
 }
