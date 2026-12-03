@@ -1,15 +1,116 @@
 {
-  "generatedAt": "2026-12-03T16:16:01.002Z",
+  "generatedAt": "2026-12-03T18:10:07.523Z",
   "source": "dist/ after npm run build:catalog && npm run build:pages",
-  "pageCount": 72,
-  "internalReferencesChecked": 5863,
-  "images": 863,
-  "responsiveImages": 647,
-  "decorativeImages": 647,
-  "jsonLdBlocks": 71,
+  "pageCount": 73,
+  "internalReferencesChecked": 5997,
+  "images": 901,
+  "responsiveImages": 637,
+  "decorativeImages": 665,
+  "jsonLdBlocks": 72,
   "articleSchemas": 14,
   "errors": [],
-  "warnings": [],
+  "warnings": [
+    {
+      "route": "/doctors/gnathologist",
+      "kind": "image-alt-empty-or-missing",
+      "src": ""
+    },
+    {
+      "route": "/doctors/gnathologist",
+      "kind": "image-dimensions-missing",
+      "src": ""
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-01.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-02.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-03.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-04.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-05.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-06.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-07.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-08.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-09.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-10.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-11.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/gleb-bisyaev/credential-12.jpg"
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-alt-empty-or-missing",
+      "src": ""
+    },
+    {
+      "route": "/doctors/orthopedist",
+      "kind": "image-dimensions-missing",
+      "src": ""
+    },
+    {
+      "route": "/doctors/therapist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/ekaterina-romanova/credential-01.webp"
+    },
+    {
+      "route": "/doctors/therapist",
+      "kind": "image-dimensions-missing",
+      "src": "/biosphere/public/images/doctors/ekaterina-romanova/credential-02.webp"
+    },
+    {
+      "route": "/doctors/therapist",
+      "kind": "image-alt-empty-or-missing",
+      "src": ""
+    },
+    {
+      "route": "/doctors/therapist",
+      "kind": "image-dimensions-missing",
+      "src": ""
+    }
+  ],
   "pageRecords": [
     {
       "route": "/about",
@@ -31,27 +132,33 @@
     },
     {
       "route": "/doctors/diagnostics-specialist",
-      "title": "Елена Андреевна Смирнова — Biosphere Dental",
-      "h1": "Елена Андреевна Смирнова",
-      "descriptionLength": 89
+      "title": "Функциональная диагностика: специалисты — Biosphere Dental",
+      "h1": "Функциональная диагностика",
+      "descriptionLength": 87
+    },
+    {
+      "route": "/doctors/gnathologist",
+      "title": "Османлы Осман Ядиярович — Biosphere Dental",
+      "h1": "Османлы Осман Ядиярович",
+      "descriptionLength": 101
     },
     {
       "route": "/doctors",
       "title": "Врачи — Biosphere Dental",
       "h1": "Врачи, которые ведут ваш план",
-      "descriptionLength": 82
+      "descriptionLength": 94
     },
     {
       "route": "/doctors/orthopedist",
-      "title": "Александр Ильич Васильев — Biosphere Dental",
-      "h1": "Александр Ильич Васильев",
-      "descriptionLength": 89
+      "title": "Бисяев Глеб Константинович — Biosphere Dental",
+      "h1": "Бисяев Глеб Константинович",
+      "descriptionLength": 104
     },
     {
       "route": "/doctors/therapist",
-      "title": "Мария Сергеевна Волкова — Biosphere Dental",
-      "h1": "Мария Сергеевна Волкова",
-      "descriptionLength": 88
+      "title": "Романова Екатерина Александровна — Biosphere Dental",
+      "h1": "Романова Екатерина Александровна",
+      "descriptionLength": 138
     },
     {
       "route": "/",

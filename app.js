@@ -167,34 +167,5 @@
     journeySteps.forEach((step) => journeyObserver.observe(step));
   }
 
-  const doctorSteps = [...document.querySelectorAll("[data-doctor-step]")];
-  const doctorVisuals = [...document.querySelectorAll("[data-doctor-visual]")];
-  const doctorCopies = [...document.querySelectorAll("[data-doctor-copy]")];
-  const doctorLinks = [...document.querySelectorAll("[data-doctor-link]")];
-  const doctorCaption = document.querySelector("[data-doctor-caption]");
-  const setDoctorStep = (index) => {
-    doctorVisuals.forEach((visual) => {
-      const active = visual.dataset.doctorVisual === String(index);
-      visual.classList.toggle("is-active", active);
-      visual.setAttribute("aria-hidden", String(!active));
-    });
-    doctorCopies.forEach((copy) => {
-      const active = copy.dataset.doctorCopy === String(index);
-      copy.classList.toggle("is-active", active);
-      copy.setAttribute("aria-hidden", String(!active));
-    });
-    doctorLinks.forEach((link) => {
-      const active = link.dataset.doctorLink === String(index);
-      link.classList.toggle("is-active", active);
-      if (active) link.setAttribute("aria-current", "step");
-      else link.removeAttribute("aria-current");
-    });
-    if (doctorCaption) doctorCaption.textContent = String(index + 1).padStart(2, "0");
-  };
-  if (doctorCopies.length && doctorLinks.length) {
-    setDoctorStep(0);
-    doctorLinks.forEach((link) => link.addEventListener("click", () => setDoctorStep(Number(link.dataset.doctorLink))));
-  }
-
   document.querySelectorAll("#year").forEach((year) => { year.textContent = new Date().getFullYear(); });
 })();
