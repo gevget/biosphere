@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "build:catalog": "node scripts/generate-catalog.mjs && node scripts/update-privacy-page.mjs",
+    "build:doctors": "node scripts/generate-doctor-pages.mjs",
     "build:pages": "node scripts/prepare-github-pages.mjs",
     "audit:icons": "node scripts/audit-icons.mjs",
     "audit:quality": "node scripts/audit-quality.mjs",

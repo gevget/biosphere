@@ -564,3 +564,28 @@ h1 em, h2 em { color: var(--accent); font-family: var(--font-editorial); font-we
   .footer-main { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .footer-brand { grid-column: auto; }
 }
+
+/* Home hero portrait: full-height edge bleed on desktop, bottom-anchored on mobile. */
+@media (min-width: 1200px) {
+  .hero { overflow: clip; }
+  .hero-art-wrap { position: absolute; z-index: 0; inset: 0 0 0 auto; display: block; width: min(50vw, 900px); padding: 0; }
+  .visual-slot--hero { width: 100%; max-width: none; height: 100%; aspect-ratio: auto; margin: 0; }
+}
+
+@media (min-width: 992px) and (max-width: 1199.98px) {
+  .hero { position: relative; overflow: clip; }
+  .hero-art-wrap { position: absolute; z-index: 0; inset: 0 0 0 auto; display: block; width: min(50vw, 620px); padding: 0; }
+  .visual-slot--hero { width: 100%; max-width: none; height: 100%; min-height: 0; aspect-ratio: auto; margin: 0; }
+}
+
+@media (max-width: 991.98px) {
+  .hero { overflow: clip; padding-bottom: 0; }
+  .hero-art-wrap { flex: 0 0 min(88vw, 500px); width: min(88vw, 500px); margin: 0 calc(50% - 50vw) 0 auto; padding: 8px 0 0; }
+  .visual-slot--hero { width: 100%; max-width: none; height: auto; aspect-ratio: 4 / 5; margin: 0; }
+}
+
+/* Home team: use the real, text-led profiles until verified doctor portraits are available. */
+.doctor-stage { grid-template-columns: minmax(0, 1fr); }
+.doctor-stage__copy { width: min(100%, 760px); }
+.doctor-copy__experience { margin: -8px 0 14px; color: var(--accent); font-size: 14px; }
+.doctor-stage__visual { display: none; }

@@ -105,4 +105,27 @@
     window.addEventListener("resize", update);
     update();
   });
+  document.querySelectorAll("[data-credential-modal]").forEach((dialog) => {
+    const openers = [...document.querySelectorAll("[data-credential-open]")];
+    const image = dialog.querySelector("[data-credential-image]");
+    const caption = dialog.querySelector("[data-credential-caption]");
+    const position = dialog.querySelector("[data-credential-position]");
+    let active = 0;
+    const show = (index) => {
+      active = (index + openers.length) % openers.length;
+      const opener = openers[active];
+      image.src = opener.dataset.src;
+      image.alt = opener.dataset.caption || "Документ врача";
+      caption.textContent = opener.dataset.caption || "Документ врача";
+      position.textContent = `${active + 1} / ${openers.length}`;
+    };
+    openers.forEach((opener, index) => opener.addEventListener("click", () => {
+      show(index);
+      dialog.showModal();
+    }));
+    dialog.querySelector("[data-credential-close]").addEventListener("click", () => dialog.close());
+    dialog.querySelector("[data-credential-prev]").addEventListener("click", () => show(active - 1));
+    dialog.querySelector("[data-credential-next]").addEventListener("click", () => show(active + 1));
+    dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  });
 })();

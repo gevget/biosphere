@@ -1,0 +1,192 @@
+{
+  "snapshot_date": "2026-12-03",
+  "notice": "Снимок источников на 03.12.2026. Связи услуг предложены по открытым специализациям; подтвердить у врачей и клиники до публичного использования.",
+  "service_link_confidence": {
+    "direct_scope": "Специализация или направление прямо названы в источнике.",
+    "scope_match": "Связь следует из описанного протокола или профиля, но конкретную услугу нужно подтвердить.",
+    "direction_only": "Указано только широкое направление; конкретные процедуры не подтверждены."
+  },
+  "doctors": [
+    {
+      "id": "ekaterina-romanova",
+      "name": "Романова Екатерина Александровна",
+      "roles": ["врач-стоматолог", "стоматолог-терапевт", "детский стоматолог"],
+      "experience": {"display": "12 лет", "as_of": "profile pages; date basis not specified", "sources": ["https://gevget.github.io/kate/", "https://prodoctorov.ru/moskva/vrach/376129-romanova/"]},
+      "bio": "Работает со взрослыми и детьми. Описывает свой подход как понятное объяснение ситуации и плана лечения, с адаптацией приёма под возраст и особенности ребёнка. Участвовала в проекте «Обнажённые сердца».",
+      "education": [
+        {"year": 2014, "item": "Стоматология, МГМСУ им. А. И. Евдокимова", "type": "basic"},
+        {"year": 2015, "item": "Интернатура по стоматологии общей практики, МГМСУ им. А. И. Евдокимова", "type": "internship"},
+        {"year": 2015, "item": "Переподготовка по детской стоматологии, ФМБА им. А. И. Бурназяна", "type": "retraining"},
+        {"year": 2016, "item": "Переподготовка по терапевтической стоматологии, ВГМУ им. Н. Н. Бурденко", "type": "retraining"},
+        {"year": 2019, "item": "Повышение квалификации по детской стоматологии, РосУниМед", "type": "continuing_education"},
+        {"year": 2023, "item": "Повышение квалификации по детской стоматологии, РосУниМед", "type": "continuing_education"}
+      ],
+      "competencies": ["терапевтическая стоматология", "эндодонтическое лечение", "эстетические реставрации", "профессиональная гигиена", "отбеливание", "детский приём", "адаптация детей с особенностями развития"],
+      "career_places": [
+        {"name": "Seline Clinic", "location": "Большой Кондратьевский переулок, 7, Москва", "status": "listed in current clinic profile"},
+        {"name": "Детская стоматологическая поликлиника № 10", "location": "Эльдорадовский переулок, 5, Москва", "status": "listed by aggregators; confirm current schedule"},
+        {"name": "Стоматология ЛИДЕРСТОМ на Войковской", "location": "ул. Зои и Александра Космодемьянских, 4, стр. 2, Москва", "status": "listed by aggregators; confirm current schedule"},
+        {"name": "K78", "location": "Волоколамское шоссе, 71к1, Москва", "status": "listed by aggregator; confirm current schedule"}
+      ],
+      "service_links": [
+        {"path": "/services/dental-treatment/caries/", "confidence": "scope_match"},
+        {"path": "/services/dental-treatment/pulpitis/", "confidence": "scope_match"},
+        {"path": "/services/dental-treatment/root-canals/", "confidence": "scope_match"},
+        {"path": "/services/dental-treatment/tooth-restoration/", "confidence": "direct_scope"},
+        {"path": "/services/aesthetic-dentistry/aesthetic-restoration/", "confidence": "direct_scope"},
+        {"path": "/services/aesthetic-dentistry/teeth-whitening/", "confidence": "direct_scope"},
+        {"path": "/services/hygiene/professional-cleaning/", "confidence": "direct_scope"},
+        {"path": "/services/children/primary-teeth/", "confidence": "direction_only"},
+        {"path": "/services/children/permanent-teeth-child/", "confidence": "direction_only"},
+        {"path": "/services/children/child-consult/", "confidence": "direction_only"}
+      ],
+      "credentials": ["Екатерина_Романова/diploma-specialist-2014.webp", "Екатерина_Романова/certificate-pediatric-dentistry-2020.webp"],
+      "photos": ["Екатерина_Романова/portrait-main.webp", "Екатерина_Романова/portrait-about.webp", "Екатерина_Романова/portrait-contact.webp", "Екатерина_Романова/portrait-seline.webp", "Екатерина_Романова/portrait-likedoctor.jpg", "Екатерина_Романова/photo_2025-05-05_14-40-09.jpg", "Екатерина_Романова/photo_2025-05-05_14-40-47.jpg", "Екатерина_Романова/photo_2026-09-24_18-35-22.jpg"],
+      "review_sources": [
+        {"source": "ПроДокторов", "count": 6, "rating": "3.0/5", "url": "https://prodoctorov.ru/moskva/vrach/376129-romanova/"},
+        {"source": "НаПоправку", "count": 0, "url": "https://napopravku.ru/moskva/doctor-profile/romanova-ekaterina-aleksandrovna-stomatolog/"}
+      ],
+      "site_content": {
+        "experience_label": "Стаж 12 лет",
+        "intro_title": "Понятный план лечения для взрослых и детей",
+        "intro": [
+          "Екатерина Романова ведёт терапевтический приём взрослых и детей. В работе врач начинает с жалоб и ожиданий пациента, затем объясняет клиническую ситуацию и возможные следующие шаги.",
+          "В персональном профиле описан опыт участия в проекте «Обнажённые сердца»: помощь детям с особенностями развития в адаптации к стоматологическому приёму."
+        ],
+        "training_courses": [
+          "Лечение детей с ментальными нарушениями, Даунсайд Ап (2016).",
+          "Первая помощь детям при неотложных состояниях в кресле стоматолога (2018).",
+          "Пульпиты молочных и незрелых постоянных зубов, Aurum Academy (2019).",
+          "Детская стоматология и детская психология, OHI-S (2021–2022).",
+          "Системный подход к реставрации фронтальных зубов (2023); работа со страхами и фобиями (2024)."
+        ],
+        "documents": [
+          "Диплом специалиста по стоматологии, 2014.",
+          "Документ о подготовке по детской стоматологии, 2020."
+        ],
+        "review_summaries": [
+          {"source": "ПроДокторов", "date": "06.10.2025", "rating": "5/5", "quote": "Внимательна и к родителям, и к ребенку, поясняет все свои действия в игровом формате, чутко реагирует на сигналы от ребенка.", "url": "https://prodoctorov.ru/moskva/vrach/376129-romanova/"}
+        ]
+      }
+    },
+    {
+      "id": "gleb-bisyaev",
+      "name": "Бисяев Глеб Константинович",
+      "roles": ["стоматолог-ортопед", "гнатолог"],
+      "experience": {"display": "16 лет в профиле ПроДокторов (обновлён 01.12.2025); 14 лет на странице Alcon; стаж с 2011 года на странице K78", "sources": ["https://prodoctorov.ru/moskva/vrach/305100-bisyaev/", "https://alcon.dental/doctor-gleb-bisyaev/", "https://k78dent.ru/doc_bisyaev"]},
+      "bio": "Ортопедическая стоматология и гнатология; занимается сложным протезированием, окклюзионной патологией и дисфункцией ВНЧС. Профили клиник также описывают работу с коронками, каппами, съёмными и несъёмными конструкциями, лицевой дугой и имплантационным протезированием.",
+      "education": [
+        {"year": 2010, "item": "Стоматология, Первый МГМУ им. И. М. Сеченова", "type": "basic"},
+        {"year": 2011, "item": "Интернатура по терапевтической стоматологии", "type": "internship"},
+        {"year": 2014, "item": "Ординатура по ортопедической стоматологии", "type": "residency"},
+        {"year": 2018, "item": "Повышение квалификации по ортопедической стоматологии, РМАПО", "type": "continuing_education"}
+      ],
+      "competencies": ["сложное протезирование", "коронки и каппы", "съёмное и несъёмное протезирование", "окклюзионная патология", "дисфункция ВНЧС", "лицевая дуга", "цифровые протоколы и Exocad"],
+      "career_places": [
+        {"name": "Alcon Dental Clinic", "location": "Ленинградский проспект, 72, корп. 1, Москва", "status": "listed in clinic and doctor profiles"},
+        {"name": "K78", "location": "Волоколамское шоссе, 71к1, Москва", "status": "listed in clinic and doctor profiles"},
+        {"name": "Стоматологическая поликлиника № 66", "location": "Москва", "status": "career entry in Yandex doctor profile; dates not shown"}
+      ],
+      "service_links": [
+        {"path": "/services/gnathology/gnathologist-consult/", "confidence": "direct_scope"},
+        {"path": "/services/diagnostics/functional-diagnostics/", "confidence": "direct_scope"},
+        {"path": "/services/gnathology/tmj-diagnostics/", "confidence": "direct_scope"},
+        {"path": "/services/gnathology/tmj-dysfunction/", "confidence": "direct_scope"},
+        {"path": "/services/gnathology/splint-therapy/", "confidence": "scope_match"},
+        {"path": "/services/prosthodontics/crowns/", "confidence": "direct_scope"},
+        {"path": "/services/prosthodontics/total-reconstruction/", "confidence": "scope_match"},
+        {"path": "/services/diagnostics/digital-scan/", "confidence": "scope_match"},
+        {"path": "/services/prosthodontics/chewing-function/", "confidence": "scope_match"}
+      ],
+      "credentials": ["Глеб_Бисяев/документ-k78-01.jpg", "Глеб_Бисяев/документ-k78-02.jpg", "Глеб_Бисяев/документ-k78-03.jpg", "Глеб_Бисяев/документ-k78-04.jpg", "Глеб_Бисяев/документ-k78-05.jpg", "Глеб_Бисяев/документ-k78-06.jpg", "Глеб_Бисяев/документ-k78-07.jpg", "Глеб_Бисяев/документ-k78-08.jpg", "Глеб_Бисяев/документ-k78-09.jpg", "Глеб_Бисяев/документ-k78-10.jpg", "Глеб_Бисяев/документ-k78-11.jpg", "Глеб_Бисяев/документ-k78-12.jpg"],
+      "photos": ["Глеб_Бисяев/photo-k78.jpg", "Глеб_Бисяев/portrait-alcon.webp", "Глеб_Бисяев/portrait-32top.png", "Глеб_Бисяев/photo_2022-07-16_18-24-41.jpg"],
+      "review_sources": [
+        {"source": "Doctu", "count": 5, "rating": "4.6/5", "url": "https://doctu.ru/msk/doctor/bisjaev-g-k"},
+        {"source": "Яндекс", "count": 11, "recommended": "100%", "url": "https://yandex.ru/medicine/doctor/bisyaev_gleb_3GVK2e9V9VnF6"},
+        {"source": "ПроДокторов", "count": 4, "rating": "3.4/5", "url": "https://prodoctorov.ru/moskva/vrach/305100-bisyaev/"}
+      ],
+      "site_content": {
+        "experience_label": "В профессии с 2010 года",
+        "intro_title": "Ортопедическая стоматология и гнатология",
+        "intro": [
+          "Глеб Бисяев — стоматолог-ортопед и гнатолог. В клинических профилях указаны сложное протезирование, коронки и каппы, съёмные и несъёмные конструкции, работа с окклюзионной патологией и дисфункцией ВНЧС.",
+          "Работает в стоматологии с 2010 года. В профилях клиник описаны окклюзионная патология, дисфункция ВНЧС, протезирование на имплантатах и цифровое планирование."
+        ],
+        "training_courses": [
+          "Протезирование на имплантатах и цифровые протоколы (2010–2015).",
+          "Окклюзия, диагностика и планирование лечения (2012–2016).",
+          "Керамические системы, моделирование жевательных зубов, дентальная фотография и Mock Up (2016–2017).",
+          "Цифровой дизайн и работа в Exocad (2016–2018)."
+        ],
+        "documents": [
+          "Диплом врача-стоматолога, Первый МГМУ им. И. М. Сеченова, 2010; приложение к диплому.",
+          "Интернатура по терапевтической стоматологии, 2011; ординатура по ортопедической стоматологии, 2014.",
+          "Повышение квалификации в РМАПО по ортопедической стоматологии, 2018.",
+          "Дополнительные документы и сертификаты по стоматологии, цифровым протоколам, протезированию и окклюзии."
+        ],
+        "review_summaries": [
+          {"source": "Doctu", "date": "16.03.2026", "rating": "4.4/5", "quote": "Бисяев настоящий профессионал своего дела! Он смог отлично подобрать лечение, и мы остались довольны результатом.", "url": "https://doctu.ru/msk/doctor/bisjaev-g-k"},
+          {"source": "ПроДокторов", "date": "01.12.2025", "rating": "5/5", "quote": "Внимательный, аккуратный, видно, что знает свое дело на «отлично».", "url": "https://prodoctorov.ru/moskva/vrach/305100-bisyaev/"}
+        ]
+      }
+    },
+    {
+      "id": "osman-osmanly",
+      "name": "Османлы Осман Ядиярович",
+      "roles": ["стоматолог-ортопед", "гнатолог"],
+      "experience": {"display": "4–5 лет в агрегаторах; данные расходятся", "sources": ["https://prodoctorov.ru/moskva/vrach/1151661-osmanly/", "https://yandex.ru/medicine/doctor/osmanly_osman_rtj99iR35CV1B", "https://doctu.ru/msk/doctor/osmanly-osman-jadijarovich"]},
+      "bio": "Профиль преподавателя описывает функциональную диагностику, работу с дисфункцией ВНЧС, ортопедическую реабилитацию и цифровые протоколы. В том же профиле указаны авторство пяти стоматологических патентов и основание Os_dent education; номера патентов на странице не перечислены.",
+      "education": [
+        {"year": 2022, "item": "Стоматология, Российский университет медицины (РосУниМед)", "type": "basic"},
+        {"year": 2024, "item": "Ординатура по ортопедической стоматологии, ФМБЦ им. А. И. Бурназяна", "type": "residency"}
+      ],
+      "competencies": ["функциональная диагностика", "дисфункция ВНЧС", "ортопедическая реабилитация", "цифровые протоколы в гнатологии", "междисциплинарное планирование"],
+      "career_places": [
+        {"name": "Стоматология «Доктор Мун»", "status": "listed from 2025; one profile labels role as hygienist, another as doctor"},
+        {"name": "Стоматологическая клиника на Ленинградке", "status": "listed by Yandex and Doctu; current schedule not confirmed"},
+        {"name": "Центр ортодонтии и гнатологии «ОртоГнатика»", "status": "listed by Doctu and DocDoc; current schedule not confirmed"}
+      ],
+      "service_links": [
+        {"path": "/services/gnathology/gnathologist-consult/", "confidence": "direct_scope"},
+        {"path": "/services/diagnostics/functional-diagnostics/", "confidence": "direct_scope"},
+        {"path": "/services/gnathology/tmj-diagnostics/", "confidence": "direct_scope"},
+        {"path": "/services/gnathology/tmj-dysfunction/", "confidence": "direct_scope"},
+        {"path": "/services/gnathology/splint-therapy/", "confidence": "scope_match"},
+        {"path": "/services/diagnostics/digital-scan/", "confidence": "scope_match"},
+        {"path": "/services/prosthodontics/crowns/", "confidence": "scope_match"},
+        {"path": "/services/prosthodontics/total-reconstruction/", "confidence": "scope_match"}
+      ],
+      "credentials": [],
+      "credential_note": "ProDoctorov verifies diploma and residency certificate but marks both documents hidden; no public scans were downloaded.",
+      "photos": ["Осман_Османлы/portrait-teacher-full.png", "Осман_Османлы/portrait-teacher.png", "Осман_Османлы/photo_2022-07-30_20-31-19.jpg"],
+      "review_sources": [
+        {"source": "ПроДокторов", "count": 3, "rating": "2.6/5", "note": "one visible entry marked annulled; two verified 5/5 reviews", "url": "https://prodoctorov.ru/moskva/vrach/1151661-osmanly/"},
+        {"source": "Яндекс", "count": 3, "url": "https://yandex.ru/medicine/doctor/osmanly_osman_rtj99iR35CV1B"},
+        {"source": "Doctu", "count": 0, "url": "https://doctu.ru/msk/doctor/osmanly-osman-jadijarovich"}
+      ],
+      "site_content": {
+        "experience_label": "Стаж 4 года",
+        "intro_title": "Функциональная диагностика и ортопедическая реабилитация",
+        "intro": [
+          "Осман Османлы — стоматолог-ортопед и гнатолог. В клинической и образовательной практике работает с функциональной диагностикой, дисфункцией ВНЧС, ортопедической реабилитацией и цифровыми протоколами.",
+          "Осман ведёт образовательные курсы Os_dent education и участвует в подготовке врачей по гнатологии и ортопедической стоматологии."
+        ],
+        "training_courses": [
+          "Интраоральное сканирование (2021).",
+          "Керамические реставрации и цифровой протокол в ортопедической стоматологии (2022).",
+          "Дисфункции ВНЧС, цифровые системы и повседневная ортопедия (2023).",
+          "Вертикальное препарирование, сплинт-терапия и цифровая окклюзия (2024)."
+        ],
+        "documents": [
+          "Стоматология, МГМСУ им. А. И. Евдокимова / РосУниМед, 2022.",
+          "Ординатура по ортопедической стоматологии, ФМБЦ им. А. И. Бурназяна, 2024.",
+          "ПроДокторов отмечает документы об образовании как проверенные, но сами файлы скрыты врачом."
+        ],
+        "review_summaries": [
+          {"source": "ПроДокторов", "date": "15.09.2025", "rating": "5/5", "quote": "Доктор полностью расспросил о жалобах и провёл соответствующий осмотр.", "url": "https://prodoctorov.ru/moskva/vrach/1151661-osmanly/"},
+          {"source": "ПроДокторов", "date": "28.05.2025", "rating": "5/5", "quote": "Очень понравилось всё! Отношение, объяснение, сама процедура! Большое спасибо, я осталась довольна.", "url": "https://prodoctorov.ru/moskva/vrach/1151661-osmanly/"}
+        ]
+      }
+    }
+  ]
+}
