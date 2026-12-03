@@ -8,6 +8,7 @@
     "build:pages": "node scripts/prepare-github-pages.mjs",
     "audit:icons": "node scripts/audit-icons.mjs",
     "audit:quality": "node scripts/audit-quality.mjs",
+    "audit:live": "node scripts/audit-live-pages.mjs",
     "inventory:images": "node scripts/generate-image-inventory.mjs",
     "optimize:images": "node scripts/optimize-render-images.mjs",
     "dev": "node server.mjs",

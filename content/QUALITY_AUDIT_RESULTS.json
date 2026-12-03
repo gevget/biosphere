@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T02:23:59.735Z",
+  "generatedAt": "2026-12-03T02:30:15.700Z",
   "source": "dist/ after npm run build:catalog && npm run build:pages",
   "pageCount": 72,
   "internalReferencesChecked": 5863,
