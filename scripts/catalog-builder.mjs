@@ -480,11 +480,26 @@ function careMarkup(x){
  const items=sentenceParts(x.care).map(line=>'<li>'+iconMarkup(iconForText(line))+'<p>'+esc(line)+'</p></li>').join("");
  return '<div class="ip-care-layout"><ul class="ip-care-points">'+items+'</ul><aside class="ip-care-alert">'+iconMarkup("heart-handshake")+'<div><span>Когда обратиться раньше</span><p>'+emergency+'</p></div></aside></div>';
 }
-function doctorMarkup(d,name){
- const role=d.slug==="diagnostics"?"Специалист по диагностике":d.slug==="dental-treatment"||d.slug==="hygiene"||d.slug==="children"?"Врач-стоматолог-терапевт":"Врач-стоматолог-ортопед";
- const slug=role.includes("диагностике")?"diagnostics-specialist":role.includes("терапевт")?"therapist":"orthopedist";
- const copy='Врач разбирает запрос, объясняет возможные варианты и согласует последовательность работы. На каждом этапе пациент может задать вопросы о цели, ограничениях, стоимости и последующем контроле.';
- return '<div class="ip-doctor-callout">'+imageSlot('Портрет профильного врача · '+role,'ip-doctor-callout__visual','portrait','portrait')+'<div class="ip-doctor-callout__copy"><p class="ip-doctor-role">'+esc(role)+' · '+esc(name)+'</p><h3>Личное сопровождение на всём маршруте</h3><p>'+copy+'</p>'+iconList(["Личный разбор жалобы","Объяснение вариантов лечения","Согласование этапов и контроля"],'ip-doctor-points')+'<a class="ip-text-link" href="/doctors/'+slug+'/">О специалисте '+iconMarkup("arrow-up-right")+'</a></div></div>';
+const serviceDoctorIds={
+ 'caries':'ekaterina-romanova','pulpitis':'ekaterina-romanova','root-canals':'ekaterina-romanova','tooth-restoration':'ekaterina-romanova','periodontitis':'ekaterina-romanova',
+ 'aesthetic-restoration':'ekaterina-romanova','teeth-whitening':'ekaterina-romanova','veneers':'ekaterina-romanova',
+ 'professional-cleaning':'ekaterina-romanova','remineralization':'ekaterina-romanova','tartar-removal':'ekaterina-romanova',
+ 'child-consult':'ekaterina-romanova','primary-teeth':'ekaterina-romanova','permanent-teeth-child':'ekaterina-romanova','child-cleaning':'ekaterina-romanova','fissure-sealants':'ekaterina-romanova',
+ 'initial-consult':'gleb-bisyaev','comprehensive-diagnostics':'gleb-bisyaev','functional-diagnostics':'osman-osmanly','digital-scan':'osman-osmanly','smile-design':'gleb-bisyaev',
+ 'gnathologist-consult':'osman-osmanly','tmj-diagnostics':'osman-osmanly','tmj-dysfunction':'osman-osmanly','splint-therapy':'osman-osmanly','occlusal-therapy':'gleb-bisyaev','bite-height':'gleb-bisyaev',
+ 'crowns':'gleb-bisyaev','total-reconstruction':'gleb-bisyaev','chewing-function':'gleb-bisyaev','inlays-onlays':'gleb-bisyaev'
+};
+const serviceDoctorData={
+ 'ekaterina-romanova':{name:'Екатерина Александровна Романова',role:'Стоматолог-терапевт · детский стоматолог',slug:'therapist',image:'/public/images/doctors/ekaterina-romanova/portrait-final.png',width:1157,height:1312},
+ 'gleb-bisyaev':{name:'Глеб Константинович Бисяев',role:'Стоматолог-ортопед · гнатолог',slug:'orthopedist',image:'/public/images/doctors/gleb-bisyaev/portrait-final.png',width:1157,height:1360},
+ 'osman-osmanly':{name:'Осман Османлы',role:'Стоматолог-ортопед · гнатолог',slug:'gnathologist',image:'/public/images/doctors/osman-osmanly/portrait-final.png',width:1156,height:1360}
+};
+function doctorMarkup(d,name,serviceId=''){
+ const id=serviceDoctorIds[serviceId]||({'children':'ekaterina-romanova','hygiene':'ekaterina-romanova','dental-treatment':'ekaterina-romanova','aesthetic-dentistry':'ekaterina-romanova','diagnostics':'gleb-bisyaev','gnathology':'osman-osmanly','prosthodontics':'gleb-bisyaev'}[d.slug]||'gleb-bisyaev');
+ const doctor=serviceDoctorData[id];
+ const copy='Специалист поможет разобраться в запросе, объяснит возможные варианты и согласует последовательность работы после осмотра.';
+ const portrait='<figure class="doctor-portrait-frame ip-doctor-callout__visual"><img class="doctor-portrait-image" src="'+doctor.image+'" alt="'+esc(doctor.name)+'" width="'+doctor.width+'" height="'+doctor.height+'" loading="lazy" decoding="async" /></figure>';
+ return '<div class="ip-doctor-callout">'+portrait+'<div class="ip-doctor-callout__copy"><p class="ip-doctor-role">'+esc(doctor.role)+'</p><h3>'+esc(doctor.name)+'</h3><p>'+copy+'</p>'+iconList(["Разбор жалобы и истории лечения","Объяснение вариантов","Согласование этапов лечения"],'ip-doctor-points')+'<a class="ip-text-link" href="/doctors/'+doctor.slug+'/">Профиль врача '+iconMarkup("arrow-up-right")+'</a></div></div>';
 }
 function messengerLinksMarkup(){
  const items=[["whatsapp","WhatsApp","https://wa.me/78005553555"],["telegram","Telegram","https://t.me/+78005553555"],["max","MAX","https://max.ru/"]];
@@ -521,7 +536,7 @@ function serviceMarkup(d,s){
  const nav='<nav class="ip-sticky-nav" aria-label="Навигация по странице" data-anchor-nav><div class="container-xxl">'+navItems.map(([href,label])=>'<a href="#'+href+'">'+label+'</a>').join("")+'</div></nav>';
  const aboutMarkup='<div class="ip-overview"><div class="ip-overview__main"><p class="ip-overview__lead">'+esc(x.focus)+'</p><div class="ip-diagnostic-summary"><p class="ip-eyebrow">Что выясняют до выбора</p>'+iconList(proseParts(x.assessment),'ip-diagnostic-points')+'</div></div>'+imageSlot("Визуальная модель услуги · "+name,"ip-overview__visual","landscape",visualTheme(name))+'</div>';
  const priceMarkup='<div class="ip-price-layout"><div class="ip-price-list"><div class="ip-price-list__head"><span>Позиция</span><span>Стоимость</span></div><div class="ip-price-list__row"><span>'+esc(name)+'</span><strong>от 999 ₽</strong></div><div class="ip-price-list__row"><span>Консультация и диагностика</span><strong>Уточняется</strong></div><div class="ip-price-list__row"><span>Подготовительные этапы и конструкции по плану</span><strong>По смете</strong></div></div><aside class="ip-price-aside">'+imageSlot('Составление плана лечения · '+name,'ip-price-aside__visual','landscape','material')+'</aside></div>';
- const doctor=doctorMarkup(d,name);
+ const doctor=doctorMarkup(d,name,id);
  const navSurface="";
  return '<main id="main" class="ip-service-page ip-service-page--'+layout+' ip-service-page--'+id+'">'+hero+nav
  +section("Об услуге","Задача и клинический контекст",aboutMarkup,"about",navSurface)

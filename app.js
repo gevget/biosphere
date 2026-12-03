@@ -167,5 +167,54 @@
     journeySteps.forEach((step) => journeyObserver.observe(step));
   }
 
+  const doctorLinks = [...document.querySelectorAll("[data-doctor-link]")];
+  const doctorCopies = [...document.querySelectorAll("[data-doctor-copy]")];
+  const doctorVisuals = [...document.querySelectorAll("[data-doctor-visual]")];
+  const doctorCaption = document.querySelector("[data-doctor-caption]");
+  const setDoctor = (index) => {
+    doctorLinks.forEach((link) => {
+      const active = link.dataset.doctorLink === String(index);
+      link.classList.toggle("is-active", active);
+      link.setAttribute("aria-pressed", String(active));
+    });
+    doctorCopies.forEach((copy) => {
+      const active = copy.dataset.doctorCopy === String(index);
+      copy.classList.toggle("is-active", active);
+      copy.setAttribute("aria-hidden", String(!active));
+    });
+    doctorVisuals.forEach((visual) => {
+      const active = visual.dataset.doctorVisual === String(index);
+      visual.classList.toggle("is-active", active);
+      visual.setAttribute("aria-hidden", String(!active));
+    });
+    if (doctorCaption) doctorCaption.textContent = String(index + 1).padStart(2, "0");
+  };
+  doctorLinks.forEach((link) => link.addEventListener("click", () => setDoctor(Number(link.dataset.doctorLink))));
+  if (doctorLinks.length) {
+    setDoctor(0);
+    const stage = document.querySelector(".doctor-stage");
+    let activeDoctor = 0;
+    let timer;
+    const stopRotation = () => window.clearInterval(timer);
+    const startRotation = () => {
+      stopRotation();
+      if (doctorLinks.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      timer = window.setInterval(() => {
+        if (document.visibilityState !== "visible") return;
+        activeDoctor = (activeDoctor + 1) % doctorLinks.length;
+        setDoctor(activeDoctor);
+      }, 6000);
+    };
+    doctorLinks.forEach((link) => link.addEventListener("click", () => {
+      activeDoctor = Number(link.dataset.doctorLink);
+      startRotation();
+    }));
+    stage?.addEventListener("mouseenter", stopRotation);
+    stage?.addEventListener("mouseleave", startRotation);
+    stage?.addEventListener("focusin", stopRotation);
+    stage?.addEventListener("focusout", startRotation);
+    startRotation();
+  }
+
   document.querySelectorAll("#year").forEach((year) => { year.textContent = new Date().getFullYear(); });
 })();

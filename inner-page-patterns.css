@@ -130,8 +130,11 @@
 .ip-team-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
 .ip-doctors-page .ip-site-card__visual{aspect-ratio:.86}
 .doctor-portrait-frame--directory { width: 100%; }
-.doctor-profile-portrait { min-height: 0; margin: 0; }
-.doctor-profile-portrait .doctor-portrait-image { max-width: 100%; }
+.inner-page .ip-doctor-profile-page #about { padding-bottom: 0; }
+.doctor-profile-layout { align-items: stretch; }
+.ip-profile-intro__visual.doctor-profile-portrait { min-height: 0; margin: calc(-1 * clamp(44px, 5.2vw, 76px)) 0 0; align-self: stretch; }
+.doctor-profile-portrait .doctor-portrait-image { width: 102%; max-width: none; }
+.doctor-profile-layout > div:first-child > p:last-child { margin-bottom: 0; }
 .ip-site-split,.ip-profile-intro,.ip-editorial-note,.ip-technology-note,.ip-about-feature,.ip-article-intro,.ip-article-diagnostics,.ip-article-next,.ip-case-comment{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,.72fr);gap:clamp(24px,5vw,68px);align-items:center}
 .ip-site-split>div:first-child,.ip-profile-intro>div:first-child,.ip-about-feature>div:first-child{max-width:58ch;color:var(--inner-muted);font-size:15px;line-height:1.75}
 .ip-site-split__visual,.ip-profile-intro__visual,.ip-editorial-note__visual,.ip-technology-note__visual,.ip-about-feature__visual,.ip-article-intro__visual,.ip-article-diagnostics__visual,.ip-article-next__visual{min-height:240px}
@@ -222,7 +225,7 @@
 .ip-contact-form .button{justify-self:start}
 .ip-form-notice{margin:0;color:var(--inner-dim);font-size:14px;line-height:1.5}
 @media(max-width:991.98px){.ip-site-card-grid--directions,.ip-site-card-grid--services,.ip-site-card-grid--articles,.ip-team-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ip-site-feature-list,.ip-about-principles{grid-template-columns:repeat(2,minmax(0,1fr))}.ip-technology-cards{gap:30px 20px}.ip-technology-card{grid-template-columns:1fr}.ip-technology-card__visual{aspect-ratio:1.7}.ip-case-gallery__slide{flex-basis:82%}}
-@media(max-width:767.98px){.ip-site-card-grid,.ip-site-card-grid--directions,.ip-site-card-grid--services,.ip-site-card-grid--articles,.ip-team-grid{grid-template-columns:1fr;gap:24px}.ip-site-split,.ip-profile-intro,.ip-editorial-note,.ip-technology-note,.ip-about-feature,.ip-article-intro,.ip-article-diagnostics,.ip-article-next,.ip-case-comment,.ip-review-note,.ip-credential-panel{grid-template-columns:1fr;gap:18px}.ip-site-feature-list,.ip-about-principles,.ip-profile-competence,.ip-case-data,.ip-technology-cards{grid-template-columns:1fr}.ip-site-cta{grid-template-columns:1fr;gap:20px}.ip-site-cta__visual{min-height:210px}.ip-doctors-page .ip-site-card__visual{aspect-ratio:1.35}.ip-case-gallery__slide{flex-basis:92%}.ip-case-comment>p,.ip-case-comment__visual,.ip-credential-panel .ip-eyebrow,.ip-credential-panel__visual{grid-column:auto;grid-row:auto}.ip-price-search{grid-template-columns:1fr;gap:8px}.ip-price-group__head{align-items:start;flex-direction:column}.ip-price-group .ip-price-list__head{display:none}.ip-price-group .ip-price-list__row{grid-template-columns:minmax(0,1fr) auto}.ip-price-nav{position:relative;top:auto}.ip-inline-links{grid-template-columns:1fr;gap:0}.ip-about-gallery{grid-template-columns:1fr}.ip-about-gallery figure:last-child{aspect-ratio:1.6}.ip-article-meta{padding:12px 24px}.ip-article-nav{top:48px}.ip-contact-map{grid-template-columns:1fr}.ip-contact-map__frame{min-height:260px}.ip-contact-form{grid-template-columns:1fr}.ip-contact-form .ip-contact-form>*{grid-column:1}.ip-site-card-grid--directions .ip-site-card__visual{aspect-ratio:1.6}}
+@media(max-width:767.98px){.ip-site-card-grid,.ip-site-card-grid--directions,.ip-site-card-grid--services,.ip-site-card-grid--articles,.ip-team-grid{grid-template-columns:1fr;gap:24px}.ip-site-split,.ip-profile-intro,.ip-editorial-note,.ip-technology-note,.ip-about-feature,.ip-article-intro,.ip-article-diagnostics,.ip-article-next,.ip-case-comment,.ip-review-note,.ip-credential-panel{grid-template-columns:1fr;gap:18px}.doctor-profile-layout .doctor-profile-portrait{order:-1;width:min(100%,420px);margin:0 auto;justify-self:center}.ip-site-feature-list,.ip-about-principles,.ip-profile-competence,.ip-case-data,.ip-technology-cards{grid-template-columns:1fr}.ip-site-cta{grid-template-columns:1fr;gap:20px}.ip-site-cta__visual{min-height:210px}.ip-doctors-page .ip-site-card__visual{aspect-ratio:1.35}.ip-case-gallery__slide{flex-basis:92%}.ip-case-comment>p,.ip-case-comment__visual,.ip-credential-panel .ip-eyebrow,.ip-credential-panel__visual{grid-column:auto;grid-row:auto}.ip-price-search{grid-template-columns:1fr;gap:8px}.ip-price-group__head{align-items:start;flex-direction:column}.ip-price-group .ip-price-list__head{display:none}.ip-price-group .ip-price-list__row{grid-template-columns:minmax(0,1fr) auto}.ip-price-nav{position:relative;top:auto}.ip-inline-links{grid-template-columns:1fr;gap:0}.ip-about-gallery{grid-template-columns:1fr}.ip-about-gallery figure:last-child{aspect-ratio:1.6}.ip-article-meta{padding:12px 24px}.ip-article-nav{top:48px}.ip-contact-map{grid-template-columns:1fr}.ip-contact-map__frame{min-height:260px}.ip-contact-form{grid-template-columns:1fr}.ip-contact-form .ip-contact-form>*{grid-column:1}.ip-site-card-grid--directions .ip-site-card__visual{aspect-ratio:1.6}}
 .ip-journal-categories{grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}
 .ip-article-page .ip-approach-quote p{max-width:48ch;font-size:clamp(20px,2.2vw,28px);line-height:1.5;letter-spacing:-.02em}
 .ip-price-search input{border-radius:0}
@@ -239,6 +242,11 @@
 .ip-approach-list{gap:16px}
 .ip-approach-layout .ip-approach-visual{grid-area:visual;width:100%;min-height:0;aspect-ratio:1;align-self:stretch}
 .ip-doctor-callout__copy .ip-text-link{margin-top:22px}
+.ip-doctor-callout{display:grid;grid-template-columns:minmax(220px,.72fr) minmax(0,1.28fr);gap:clamp(24px,5vw,72px);align-items:center}
+.ip-doctor-callout__visual{width:100%;max-width:380px;aspect-ratio:4/5;justify-self:center;background:transparent}
+.ip-doctor-callout__visual .doctor-portrait-image{width:100%;height:100%;object-fit:contain;object-position:center bottom}
+.ip-doctor-callout__copy{min-width:0}
+.ip-doctor-callout__copy h3{margin:0 0 16px;font-size:clamp(25px,3vw,40px);font-weight:300;line-height:1.15}
 .ip-direction-doctor-group{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1fr);column-gap:clamp(24px,5vw,70px);row-gap:14px}
 .ip-direction-doctor-group>.ip-doctor-callout{grid-column:1/-1}
 .ip-direction-doctor-group>.ip-direction-doctor-link{grid-column:2;margin:0;padding-top:16px}
@@ -252,4 +260,6 @@
   .ip-approach-layout .ip-approach-visual{width:100%;aspect-ratio:1;min-height:0}
   .ip-direction-doctor-group{grid-template-columns:1fr;row-gap:12px}
   .ip-direction-doctor-group>.ip-direction-doctor-link{grid-column:1;padding-top:12px}
+  .ip-doctor-callout{grid-template-columns:1fr;gap:18px}
+  .ip-doctor-callout__visual{width:min(100%,340px)}
 }

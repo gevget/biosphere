@@ -602,8 +602,7 @@ h1 em, h2 em { color: var(--accent); font-family: var(--font-editorial); font-we
   .visual-slot--hero { width: 100%; max-width: none; height: auto; aspect-ratio: 4 / 5; margin: 0; }
 }
 
-/* Home team: use the real, text-led profiles until verified doctor portraits are available. */
-.doctor-stage { grid-template-columns: minmax(0, 1fr); }
+/* Home team: scroll through the doctor profiles while the portrait panel stays in view. */
 .doctor-stage__copy { width: min(100%, 760px); }
 .doctor-copy__experience { margin: -8px 0 14px; color: var(--accent); font-size: 14px; }
-.doctor-stage__visual { display: none; }
+.doctor-copy__portrait { display: none; }

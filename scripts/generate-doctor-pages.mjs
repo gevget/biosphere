@@ -53,6 +53,11 @@ const routes = {
   'gleb-bisyaev': '/doctors/orthopedist/',
   'osman-osmanly': '/doctors/gnathologist/',
 };
+const portraitUrls = {
+  'ekaterina-romanova': '/public/images/doctors/ekaterina-romanova/portrait-final.png',
+  'gleb-bisyaev': '/public/images/doctors/gleb-bisyaev/portrait-final.png',
+  'osman-osmanly': '/public/images/doctors/osman-osmanly/portrait-final.png',
+};
 const e = (s = '') => String(s).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const a = (url, label) => `<a href="${e(url)}">${e(label)}</a>`;
 const commonContact = shell.match(/<section class="contact section-pad ip-shared-contact"[\s\S]*?<\/section>/)?.[0] ?? '';
@@ -75,8 +80,10 @@ function timeline(items) {
 }
 function renderProfile(d) {
   const c = d.site_content, fullName = d.name, shortName = fullName.replace(/^Романова |^Бисяев |^Османлы /, '');
-  const portraitUrl = d.id === 'gleb-bisyaev' ? '/public/images/doctors/gleb-bisyaev/portrait-final.png' : '';
-  const profilePortrait = portraitUrl ? `<figure class="ip-profile-intro__visual doctor-profile-portrait"><img class="doctor-portrait-image" src="${portraitUrl}" alt="${e(fullName)} в белом халате" width="1157" height="1360" loading="eager" decoding="async" /></figure>` : '';
+  const portraitUrl = portraitUrls[d.id] || '';
+  const portraitWidth = d.id === 'osman-osmanly' ? 1156 : 1157;
+  const portraitHeight = d.id === 'ekaterina-romanova' ? 1312 : 1360;
+  const profilePortrait = portraitUrl ? `<figure class="ip-profile-intro__visual doctor-profile-portrait"><img class="doctor-portrait-image" src="${portraitUrl}" alt="${e(fullName)} в белом халате" width="${portraitWidth}" height="${portraitHeight}" loading="eager" decoding="async" /></figure>` : '';
   const services = d.service_links.map((x) => {
     const slug = x.path.split('/').filter(Boolean).at(-1).replaceAll('-', ' ');
     const title = serviceTitles.get(x.path) || slug.replace(/\b\p{L}/gu, (z) => z.toUpperCase());
@@ -96,7 +103,13 @@ function renderProfile(d) {
   const competency = d.competencies.map((x) => `<li><span class="ip-icon" style="--ip-icon:url(/public/icons/${iconFor(x)})" aria-hidden="true"></span><span>${e(x)}</span></li>`).join('');
   const body = `<main id="main" class="ip-site-page ip-doctor-profile-page"><nav class="ip-breadcrumbs container-xxl" aria-label="Хлебные крошки"><a href="/">Главная</a><span class="crumb-sep">/</span><a href="/doctors/">Врачи</a><span class="crumb-sep">/</span><span aria-current="page">${e(shortName)}</span></nav><section class="ip-hero ip-site-hero"><div class="container-xxl"><div class="row g-0 align-items-stretch"><div class="col-12 ip-hero__copy"><p class="ip-eyebrow">${e(d.roles.join(' · '))} · ${e(c.experience_label)}</p><h1>${e(fullName)}</h1><p class="ip-hero__lead">${e(c.intro_title)}</p><div class="ip-actions"><a class="button button--primary" href="/contacts/#form">Обсудить приём</a></div></div></div></div></section><section class="ip-section ip-section--surface2" id="about"><div class="container-xxl"><div class="ip-section-head"><div><p class="ip-eyebrow">О специалисте</p><h2 class="ip-title">${e(c.intro_title)}</h2></div></div><div class="ip-profile-intro"><div><p class="ip-eyebrow">${e(d.roles.join(' · '))}</p><h3>${e(fullName)}</h3><p class="ip-profile-experience">${e(c.experience_label)}</p>${(c.intro || []).map((p) => `<p>${e(p)}</p>`).join('')}</div>${profilePortrait}</div></div></section><section class="ip-section" id="competencies"><div class="container-xxl"><div class="ip-section-head"><div><p class="ip-eyebrow">Компетенции</p><h2 class="ip-title">Профессиональные направления</h2></div></div><ul class="ip-profile-competence">${competency}</ul></div></section><section class="ip-section ip-section--surface" id="education"><div class="container-xxl"><div class="ip-section-head"><div><p class="ip-eyebrow">Путь специалиста</p><h2 class="ip-title">Образование</h2></div></div>${timeline(d.education)}</div></section>${career}${courses}<section class="ip-section" id="documents"><div class="container-xxl"><div class="ip-section-head"><div><p class="ip-eyebrow">Документы</p><h2 class="ip-title">Дипломы и сертификаты</h2></div></div>${documents}</div></section><section class="ip-section ip-section--surface" id="services"><div class="container-xxl"><div class="ip-section-head"><div><p class="ip-eyebrow">Услуги</p><h2 class="ip-title">Направления, связанные с профилем</h2></div></div><div class="ip-site-card-grid ip-site-card-grid--services">${services}</div></div></section><section class="ip-section ip-section--surface2" id="reviews"><div class="container-xxl"><div class="ip-section-head"><div><p class="ip-eyebrow">Внешние отзывы</p><h2 class="ip-title">Отзывы на профильных площадках</h2></div></div><div class="ip-review-carousel"><div class="ip-review-track">${reviews || '<p>Отзывы</p>'}</div></div></div></section><dialog class="ip-credential-dialog" data-credential-modal aria-label="Документ врача"><div class="ip-credential-dialog__bar"><p data-credential-caption></p><button type="button" data-credential-close aria-label="Закрыть документ">×</button></div><img data-credential-image alt="" /><div class="ip-credential-dialog__nav"><button type="button" data-credential-prev>Предыдущий</button><span data-credential-position></span><button type="button" data-credential-next>Следующий</button></div></dialog>${commonContact}</main>`;
   const profileColumns = portraitUrl ? 'minmax(0,1fr) minmax(240px,.72fr)' : 'minmax(0,1fr)';
-  const completedBody = body.replace('class="ip-profile-intro"', `class="ip-profile-intro" style="grid-template-columns:${profileColumns}"`).replace(`${commonContact}</main>`, `<section class="ip-section" id="sources"><div class="container-xxl"><div class="ip-section-head"><div><p class="ip-eyebrow">Источники</p><h2 class="ip-title">Публичные профили врача</h2></div></div><ul>${sources}</ul></div></section>${commonContact}</main>`);
+  let completedBody = body.replace('class="ip-profile-intro"', `class="ip-profile-intro" style="grid-template-columns:${profileColumns}"`).replace(`${commonContact}</main>`, `<section class="ip-section" id="sources"><div class="container-xxl"><div class="ip-section-head"><div><p class="ip-eyebrow">Источники</p><h2 class="ip-title">Публичные профили врача</h2></div></div><ul>${sources}</ul></div></section>${commonContact}</main>`);
+  if (portraitUrl) {
+    const aboutSection = `<section class="ip-section ip-section--surface2" id="about"><div class="container-xxl"><div class="ip-profile-intro doctor-profile-layout" style="grid-template-columns:${profileColumns}"><div><div class="ip-section-head"><div><p class="ip-eyebrow">О специалисте</p><h2 class="ip-title">${e(c.intro_title)}</h2></div></div><p class="ip-eyebrow">${e(d.roles.join(' · '))}</p><h3>${e(fullName)}</h3><p class="ip-profile-experience">${e(c.experience_label)}</p>${(c.intro || []).map((p) => `<p>${e(p)}</p>`).join('')}</div>${profilePortrait}</div></div></section>`;
+    completedBody = completedBody.replace(/<section class="ip-section ip-section--surface2" id="about">[\s\S]*?<\/section>/, aboutSection);
+  }
+  const repeatedIdentity = `<p class="ip-eyebrow">${e(d.roles.join(' · '))}</p><h3>${e(fullName)}</h3>`;
+  completedBody = completedBody.replaceAll(repeatedIdentity, '');
   const title = `${fullName} — Biosphere Dental`;
   let html = shell.replace(/<title>[\s\S]*?<\/title>/, `<title>${e(title)}</title>`).replace(/<meta name="description" content="[^"]*"\s*\/>/, `<meta name="description" content="${e(`${fullName}. ${d.roles.join(', ')}. Образование, компетенции и направления работы.`)}" />`);
   html = html.replace(/<main id="main"[\s\S]*?<\/main>/, completedBody);
@@ -108,7 +121,10 @@ function renderProfile(d) {
 function renderDirectory() {
   const cards = ['ekaterina-romanova','gleb-bisyaev','osman-osmanly'].map((id) => {
     const d = byId[id], c = d.site_content, url = routes[id];
-    const portrait = id === 'gleb-bisyaev' ? `<figure class="doctor-portrait-frame doctor-portrait-frame--directory"><img class="doctor-portrait-image" src="/public/images/doctors/gleb-bisyaev/portrait-final.png" alt="${e(d.name)} в белом халате" width="1157" height="1360" loading="lazy" decoding="async" /></figure>` : '';
+    const portraitUrl = portraitUrls[id];
+    const portraitWidth = id === 'osman-osmanly' ? 1156 : 1157;
+    const portraitHeight = id === 'ekaterina-romanova' ? 1312 : 1360;
+    const portrait = portraitUrl ? `<figure class="doctor-portrait-frame doctor-portrait-frame--directory"><img class="doctor-portrait-image" src="${portraitUrl}" alt="${e(d.name)} в белом халате" width="${portraitWidth}" height="${portraitHeight}" loading="lazy" decoding="async" /></figure>` : '';
     return `<article class="ip-site-card"><a href="${url}">${portrait}<div class="ip-site-card__body"><p class="ip-eyebrow">${e(d.roles.join(' · '))}</p><h3>${e(d.name)}</h3><p>${e(c.intro_title)}. ${e(c.experience_label)}.</p><span class="ip-text-link">Открыть профиль <span class="ip-icon" style="--ip-icon:url(/public/icons/arrow-up-right.svg)" aria-hidden="true"></span></span></div></a></article>`;
   }).join('');
   const team = `<section class="ip-section ip-section--surface" id="team"><div class="container-xxl"><div class="ip-section-head"><div><p class="ip-eyebrow">Команда</p><h2 class="ip-title">Профильные специалисты</h2></div></div><div class="ip-team-grid">${cards}</div></div></section>`;
