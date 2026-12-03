@@ -93,10 +93,27 @@ for (const file of await collectFiles(output)) {
     rewrittenReferences += 1;
     return `${prefix}${basePath}/`;
   });
+  contents = contents.replace(/(srcset\s*=\s*["'])([^"']+)(["'])/giu, (_match, opening, candidates, closing) => {
+    const rewritten = candidates.split(",").map((candidate) => {
+      const [url, ...descriptors] = candidate.trim().split(/\s+/u);
+      const target = url.startsWith("/") && !url.startsWith("//") && !url.startsWith(`${basePath}/`) ? `${basePath}${url}` : url;
+      return [target, ...descriptors].join(" ");
+    }).join(", ");
+    rewrittenReferences += 1;
+    return `${opening}${rewritten}${closing}`;
+  });
 
   if (extension === ".html" || extension === ".css") {
     const matcher = extension === ".html" ? localHtmlUrl : localCssUrl;
     for (const match of contents.matchAll(matcher)) await checkLocalUrl(match[1], file);
+  }
+  if (extension === ".html") {
+    for (const match of contents.matchAll(/\bsrcset\s*=\s*["']([^"']+)["']/giu)) {
+      for (const candidate of match[1].split(",")) {
+        const url = candidate.trim().split(/\s+/u)[0];
+        if (url.startsWith(`${basePath}/`)) await checkLocalUrl(url, file);
+      }
+    }
   }
 
   await writeFile(file, contents, "utf8");

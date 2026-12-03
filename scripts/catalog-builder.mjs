@@ -27,10 +27,21 @@ const clientReadyText=value=>String(value??"")
  .replace(/\s{2,}/gu," ")
  .replace(/\s+([,.;])/gu,"$1");
 const esc=s=>clientReadyText(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
+const upsertHeadMeta=(html,attribute,name,value)=>{
+ const tag='<meta '+attribute+'="'+name+'" content="'+String(value).replaceAll('&','&amp;').replaceAll('"','&quot;')+'" />';
+ const pattern=new RegExp(`<meta\\s+${attribute}=["']${name}["'][^>]*>`,'iu');
+ return pattern.test(html)?html.replace(pattern,tag):html.replace('</head>',tag+'\n  </head>');
+};
 let activeImageAssets={services:[],directions:[],files:new Set()};
 function assetForLabel(label,role="card"){
  const value=String(label||"").toLocaleLowerCase("ru");
  const image=(file)=>activeImageAssets.files.has(file)?"/public/images/renders/"+file:"";
+ if(value.startsWith("иллюстрация диагностического этапа · ")){
+  const file=/первый визит реб[её]н/u.test(value)?"bd-svc-child-cleaning-1x1-v01.png":/герметизац.*фиссур/u.test(value)?"bd-svc-primary-teeth-1x1-v01.png":/домашний уход между визитами/u.test(value)?"bd-svc-professional-cleaning-1x1-v01.png":/профессиональн.*(чистк|гигиен)/u.test(value)?"bd-svc-tartar-removal-1x1-v01.png":"";
+  const path=file?image(file):"";if(path)return path;
+ }
+ if(role==="hero"&&/детск|реб[её]н/u.test(value)){const path=image("bd-patient-parent-child-1x1-v01.png");if(path)return path;}
+ if(/первый визит реб[её]н/u.test(value)){const path=image("bd-patient-parent-child-1x1-v01.png");if(path)return path;}
  const serviceCta=(slug)=>image("bd-cta-service-"+slug+(slug==="digital-scan"?"-2x1":"-3x2")+"-v01.png");
  const directionImageSlug=(slug)=>({"aesthetic-dentistry":"aesthetic","dental-treatment":"treatment","diagnostics":"diagnostics"}[slug]||slug);
  const serviceForLabel=()=>activeImageAssets.services.find(item=>value.includes(item.slug)||value.includes(item.name.toLocaleLowerCase("ru")));
@@ -89,13 +100,18 @@ function assetForLabel(label,role="card"){
  if(value.startsWith("деталь оборудования")){const path=image("bd-tech-scanner-4x5-v01.png");if(path)return path;}
  if(/редакцион|иллюстрац|обложк|рубрика|статьи журнала/u.test(value)){
   let file="";
-  if(/первый визит ребёнка|первый визит ребенка/u.test(value))file="bd-svc-child-consult-1x1-v01.png";
+  if(value.startsWith("редакционная иллюстрация · ")&&/герметизац.*фиссур/u.test(value))file="bd-svc-child-cleaning-1x1-v01.png";
+  else if(value.startsWith("редакционная иллюстрация · ")&&/домашний уход между визитами|профессиональн.*(чистк|гигиен)/u.test(value))file="bd-journal-editorial-16x9-v01.png";
+  else if(value.startsWith("редакционный образ · ")&&/прикус|внчс/u.test(value))file="bd-dir-gnathology-1x1-v01.png";
+  else if(/первый визит ребёнка|первый визит ребенка/u.test(value))file="bd-svc-child-consult-1x1-v01.png";
   else if(/молочные зубы|смена зубного ряда/u.test(value))file="bd-svc-primary-teeth-1x1-v01.png";
   else if(/профилактика кариеса у детей/u.test(value))file="bd-svc-child-cleaning-1x1-v01.png";
+  else if(/герметизац.*фиссур/u.test(value))file="bd-svc-fissure-sealants-1x1-v01.png";
+  else if(/кровоточив.*д[её]сен|воспалени.*д[её]сен/u.test(value))file="bd-svc-periodontitis-1x1-v01.png";
   else if(/щелчок в суставе/u.test(value))file="bd-svc-tmj-diagnostics-1x1-v01.png";
   else if(/стираемость и нагрузка/u.test(value))file="bd-svc-bite-height-1x1-v01.png";
   else if(/боль при жевании/u.test(value))file="bd-svc-gnathologist-consult-1x1-v01.png";
-  else if(/профессиональная чистка/u.test(value))file="bd-svc-professional-cleaning-1x1-v01.png";
+  else if(/профессиональн.*(чистк|гигиен)|гигиена зубов/u.test(value))file="bd-svc-professional-cleaning-1x1-v01.png";
   else if(/зубной камень/u.test(value))file="bd-svc-tartar-removal-1x1-v01.png";
   else if(/уход между визитами/u.test(value))file="bd-svc-remineralization-1x1-v01.png";
   else if(/диагностическ|первичный приём|первичный прием/u.test(value))file="bd-journey-digital-model-v01.png";
@@ -475,7 +491,7 @@ function messengerLinksMarkup(){
  return '<nav class="contact-messengers" aria-label="Написать в мессенджере">'+items.map(([icon,label,url])=>'<a class="contact-messenger" href="'+url+'" target="_blank" rel="noreferrer">'+iconMarkup(icon)+'<span>'+label+'</span></a>').join('')+'</nav>';
 }
 function contactsMarkup(){
- return '<section class="contact section-pad ip-shared-contact" id="form"><div class="container-xxl"><div class="row g-4 g-lg-5 contact-layout"><div class="col-12 col-lg-5 contact-copy"><p class="eyebrow">Первый шаг</p><h2>Начните с<br /><em>разговора.</em></h2><p class="section-lead">Расскажите, что хотите изменить или что вас беспокоит. Врач лично разберёт запрос и объяснит следующий шаг.</p><a class="contact-phone" href="tel:+78005553555">8 800 555-35-55</a>'+messengerLinksMarkup()+'</div><div class="col-12 col-lg-6 offset-lg-1"><form class="contact-form" data-contact-form><label for="shared-name">Ваше имя</label><input id="shared-name" name="name" autocomplete="name" placeholder="Имя" required /><label for="shared-phone">Телефон</label><input id="shared-phone" name="tel" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required /><label for="shared-question">Коротко о вопросе</label><textarea id="shared-question" name="message" rows="3" placeholder="Что хотели бы обсудить?"></textarea><button class="button button--primary" type="submit">Отправить заявку '+iconMarkup('arrow-up-right')+'</button><p class="contact-consent" data-form-status aria-live="polite">Мы свяжемся с вами по указанному номеру.</p></form></div></div></div></section>';
+ return '<section class="contact section-pad ip-shared-contact" id="form"><div class="container-xxl"><div class="row g-4 g-lg-5 contact-layout"><div class="col-12 col-lg-5 contact-copy"><p class="eyebrow">Первый шаг</p><h2>Начните с<br /><em>разговора.</em></h2><p class="section-lead">Расскажите, что хотите изменить или что вас беспокоит. Врач лично разберёт запрос и объяснит следующий шаг.</p><a class="contact-phone" href="tel:+78005553555">8 800 555-35-55</a>'+messengerLinksMarkup()+'</div><div class="col-12 col-lg-6 offset-lg-1"><form class="contact-form" data-contact-form><label for="shared-name">Ваше имя</label><input id="shared-name" name="name" autocomplete="name" placeholder="Имя" required /><label for="shared-phone">Телефон</label><input id="shared-phone" name="tel" type="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__" required /><label for="shared-question">Коротко о вопросе</label><textarea id="shared-question" name="message" rows="3" placeholder="Что хотели бы обсудить?"></textarea><button class="button button--primary" type="submit">Отправить заявку '+iconMarkup('arrow-up-right')+'</button><p class="contact-consent" data-form-status aria-live="polite">Отправка откроет почтовое приложение с подготовленным письмом. <a href="/privacy/">Порядок обработки данных</a>.</p></form></div></div></div></section>';
 }
 function serviceMarkdown(d,s,markdownSources){
  const [id,name,about,ind,limits,methods,steps]=s,x=detailFor(id,name,about,ind,limits,methods,steps),path=`/services/${d.slug}/${id}/`;
@@ -545,7 +561,7 @@ function serviceMarkup(d,s){
  +section('Подход к лечению','От диагностики к понятному плану',approachMarkup(d.approach+' Сначала врач уточняет жалобы и цель обращения. Затем сопоставляет возможные варианты, объясняет ограничения и согласует последовательность этапов.','Персональный план · '+d.name),'approach')
  +section('Методы и технологии','Способ выбирают под задачу',methods,'methods','ip-section--surface')
  +section('Врач направления','Личное сопровождение',doctor,'doctor','ip-section--surface2')
- +section('Клинические ситуации','Примеры задач и маршрутов',cases,'cases','','Примеры вымышлены и показывают только формат будущих историй пациентов.')
+ +section('Клинические ситуации','Задачи, с которых начинается диагностика',cases,'cases','','Каждый план зависит от диагноза, состояния тканей и цели лечения; врач сначала определяет, какие данные нужны для выбора тактики.')
  +section('Частые вопросы','Перед первой консультацией',faqMarkup,'faq','ip-section--surface')
  +contactsMarkup()+'</main>';
 }
@@ -562,8 +578,17 @@ export async function buildCatalog({base,root,markdownSources}){
  const curatedIndex=await curateContentIcons(old,root,'inline');
  const homeRepeats=await findRepeatedContentIcons(curatedIndex,root,'inline');
  if(homeRepeats.length)throw new Error('Repeated semantic icons on homepage: '+JSON.stringify(homeRepeats));
- if(curatedIndex!==old)await writeFile(indexPath,curatedIndex,'utf8');
- const shell=curatedIndex.replace(/<main id="main"[^>]*>[\s\S]*?<\/main>/,'@@MAIN@@');
+ let homeHtml=curatedIndex;
+ const homeTitle=homeHtml.match(/<title>([\s\S]*?)<\/title>/iu)?.[1]||'Biosphere Dental';
+ const homeDescription=homeHtml.match(/<meta\s+name=["']description["'][^>]*content=["']([^"']+)["']/iu)?.[1]||'Частный стоматологический кабинет Biosphere Dental в Москве.';
+ const homeUrl='https://gevget.github.io/biosphere/';
+ const homeImage='https://gevget.github.io/biosphere/public/images/renders/bd-home-hero-woman-2x3-v02.png';
+ for(const [attribute,name,value] of [['property','og:type','website'],['property','og:site_name','Biosphere Dental'],['property','og:locale','ru_RU'],['property','og:title',homeTitle],['property','og:description',homeDescription],['property','og:url',homeUrl],['property','og:image',homeImage],['name','twitter:card','summary_large_image'],['name','twitter:title',homeTitle],['name','twitter:description',homeDescription],['name','twitter:image',homeImage]])homeHtml=upsertHeadMeta(homeHtml,attribute,name,value);
+ const homeSchema={'@context':'https://schema.org','@graph':[{'@type':'Dentist','@id':homeUrl+'#organization','name':'Biosphere Dental','url':homeUrl,'telephone':'+78005553555','email':'info@biospheredental.ru','address':{'@type':'PostalAddress','streetAddress':'ул. Красносельская, 12','addressLocality':'Москва','addressCountry':'RU'},'areaServed':{'@type':'City','name':'Москва'}},{'@type':'WebSite','@id':homeUrl+'#website','url':homeUrl,'name':'Biosphere Dental','inLanguage':'ru-RU','publisher':{'@id':homeUrl+'#organization'}},{'@type':'WebPage','@id':homeUrl+'#home','url':homeUrl,'name':homeTitle,'description':homeDescription,'inLanguage':'ru-RU','isPartOf':{'@id':homeUrl+'#website'}}]};
+ const homeJsonLd='<script type="application/ld+json">'+JSON.stringify(homeSchema)+'</script>';
+ homeHtml=/<script type="application\/ld\+json">[\s\S]*?<\/script>/iu.test(homeHtml)?homeHtml.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/iu,homeJsonLd):homeHtml.replace('</head>',homeJsonLd+'\n  </head>');
+ if(homeHtml!==old)await writeFile(indexPath,homeHtml,'utf8');
+ const shell=homeHtml.replace(/<main id="main"[^>]*>[\s\S]*?<\/main>/,'@@MAIN@@');
 const helpers={esc,cleanHeading,editorialHeading,section,iconMarkup,iconForText,imageSlot,heroVisual,visualTheme,iconList,signalList,stagesMarkup,shortCopy,copyPoints,contactsMarkup,messengerLinksMarkup,approachMarkup,serviceSignals,proseParts};
  const pages=[];
  for(const d of base){pages.push({path:'services/'+d.slug+'/index.html',main:directionMarkup(d),title:d.name,description:d.lead});for(const s of d.services)pages.push({path:'services/'+d.slug+'/'+s[0]+'/index.html',main:serviceMarkup(d,s),title:s[1],description:detailFor(...s).focus});}
@@ -586,8 +611,29 @@ const helpers={esc,cleanHeading,editorialHeading,section,iconMarkup,iconForText,
   html=html.replace('<link rel="stylesheet" href="/client-ready.css" />','').replace('</head>','  <link rel="stylesheet" href="/client-ready.css" />\n  </head>');
   if(!html.includes('src="/inner-pages.js"'))html=html.replace('</body>','  <script src="/inner-pages.js" defer></script>\n  </body>');
   const title=pageTitle.replaceAll('"','&quot;');
-  const schema={'@context':'https://schema.org','@type':'WebPage',name:title,description,inLanguage:'ru-RU'};
-  html=html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,'<script type="application/ld+json">'+JSON.stringify(schema)+'</script>');
+  const route=p.path.replace(/index\.html$/u,'');
+  const canonicalUrl='https://gevget.github.io/biosphere/'+route;
+  const articleSegments=route.split('/').filter(Boolean);
+  const isArticle=articleSegments[0]==='journal'&&articleSegments.length===3;
+  const articleImage=main.match(/\bsrc=["'](\/public\/images\/renders\/[^"']+\.(?:png|webp))["']/iu)?.[1]||'/public/images/renders/bd-journal-editorial-16x9-v01.png';
+  const absoluteImage='https://gevget.github.io/biosphere'+articleImage;
+  const basePage={'@type':'WebPage','@id':canonicalUrl+'#webpage',url:canonicalUrl,name:title,description,inLanguage:'ru-RU'};
+  let schema;
+  if(isArticle){
+   const categorySlug=articleSegments[1],categoryNames={problems:'Проблемы и решения',children:'Лечение детей','bite-and-tmj':'Прикус и ВНЧС',prevention:'Профилактика и уход'};
+   const journalUrl='https://gevget.github.io/biosphere/journal/';
+   const categoryUrl='https://gevget.github.io/biosphere/journal/'+categorySlug+'/';
+   const articleDate=main.match(/<time\s+datetime=["']([^"']+)["']/iu)?.[1]||'2026-12-03';
+   const bread={'@type':'BreadcrumbList','@id':canonicalUrl+'#breadcrumb','itemListElement':[{'@type':'ListItem',position:1,name:'Главная',item:homeUrl},{'@type':'ListItem',position:2,name:'Журнал',item:journalUrl},{'@type':'ListItem',position:3,name:categoryNames[categorySlug]||'Статьи',item:categoryUrl},{'@type':'ListItem',position:4,name:title,item:canonicalUrl}]};
+   const article={'@type':'Article','@id':canonicalUrl+'#article','mainEntityOfPage':{'@id':canonicalUrl+'#webpage'},headline:title,description,image:[absoluteImage],datePublished:articleDate,dateModified:articleDate,author:{'@type':'Organization','name':'Редакция Biosphere Dental'},publisher:{'@id':homeUrl+'#organization'},articleSection:categoryNames[categorySlug]||'Журнал',inLanguage:'ru-RU'};
+   basePage.mainEntity={'@id':canonicalUrl+'#article'};basePage.breadcrumb={'@id':canonicalUrl+'#breadcrumb'};
+   schema={'@context':'https://schema.org','@graph':[basePage,article,bread]};
+  } else schema={'@context':'https://schema.org',...basePage};
+  const jsonLd='<script type="application/ld+json">'+JSON.stringify(schema)+'</script>';
+  html=/<script type="application\/ld\+json">[\s\S]*?<\/script>/iu.test(html)?html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/iu,jsonLd):html.replace('</head>',jsonLd+'\n  </head>');
+  const articleType=isArticle?'article':'website';
+ for(const [attribute,name,value] of [['property','og:type',articleType],['property','og:site_name','Biosphere Dental'],['property','og:locale','ru_RU'],['property','og:title',title+' — Biosphere Dental'],['property','og:description',description],['property','og:url',canonicalUrl],['property','og:image',absoluteImage],['name','twitter:card','summary_large_image'],['name','twitter:title',title+' — Biosphere Dental'],['name','twitter:description',description],['name','twitter:image',absoluteImage]])html=upsertHeadMeta(html,attribute,name,value);
+  if(isArticle)html=upsertHeadMeta(html,'property','article:published_time',main.match(/<time\s+datetime=["']([^"']+)["']/iu)?.[1]||'2026-12-03');
   html=html.replace(/[ \t]+(?=\r?\n)/gu,'');
   await writeFile(out,html,'utf8');
  }

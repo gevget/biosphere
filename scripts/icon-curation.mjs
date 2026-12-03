@@ -20,6 +20,13 @@ const CONTROL_ICONS = new Set([
 const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
 
 const ICON_RULES = [
+  [/детск|реб[её]н|родител/iu, ["health-child-care", "baby", "heart-handshake", "mouth"]],
+  [/гигиен|профилактик|чистк|налет|налёт|камн|уход/iu, ["health-dental-hygiene", "toothbrush", "mouth", "shield-check"]],
+  [/имплант|абатмент|остеоинтеграц/iu, ["health-implant", "dental-tooth", "bone", "layers"]],
+  [/диагност|исследован|обследован|снимок|сканирован/iu, ["health-diagnostics", "scan-search", "microscope", "scan-line"]],
+  [/десн|полость рта|слизист|болезненност|жевательн.*мышц/iu, ["health-mouth", "mouth", "heart-pulse", "activity"]],
+  [/стоматологическ.*направлен|стоматологическ.*профил|услуги стоматолог/u, ["health-odontology", "health-tooth", "dental-tooth", "mouth"]],
+  [/зуб|эмал|моляр|резц|прикус/u, ["health-tooth", "dental-tooth", "bite", "mouth"]],
   [/цен|стоим|прайс|оплат|смет/iu, ["wallet", "file-text", "clipboard-check", "layers", "calendar-check"]],
   [/готовая улыбк|финальн.*результат|результат этап/iu, ["badge-check", "smile", "sparkles"]],
   [/композит|реставрац|пломб|локальн.*скол|поврежден.*участок/iu, ["hammer", "layers", "dental-tooth", "flask-conical", "shield-check"]],

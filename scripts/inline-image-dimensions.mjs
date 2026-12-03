@@ -1,4 +1,4 @@
-import { readdir, readFile, writeFile } from "node:fs/promises";
+import { access, readdir, readFile, writeFile } from "node:fs/promises";
 import { extname, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -44,21 +44,78 @@ async function imageDimensions(source, cache) {
   return result;
 }
 
+function responsiveSizes(raw, src = "") {
+  const classes = raw.match(/\bclass\s*=\s*["']([^"']+)["']/iu)?.[1] || "";
+  if (src.includes("bd-home-hero-woman")) return "(min-width: 1240px) 520px, (min-width: 992px) 42vw, 100vw";
+  if (classes.includes("visual-slot--hero")) return "(min-width: 1240px) 520px, (min-width: 992px) 42vw, 100vw";
+  if (classes.includes("ip-visual__asset")) return "(min-width: 1200px) 42vw, (min-width: 768px) 48vw, 100vw";
+  if (classes.includes("ip-reading-figure")) return "(min-width: 1200px) 30vw, (min-width: 768px) 42vw, 100vw";
+  if (classes.includes("ip-image-slot__asset")) return "(min-width: 1200px) 34vw, (min-width: 768px) 48vw, 100vw";
+  return "(min-width: 1200px) 34vw, (min-width: 768px) 48vw, 100vw";
+}
+
+function setAttribute(tag, name, value) {
+  const escapedName = name.replace(/[.*+?^${}()|[\]\\]/gu, "\\$&");
+  const attribute = new RegExp(`\\b${escapedName}\\s*=\\s*(["'])[^"']*\\1`, "iu");
+  if (attribute.test(tag)) return tag.replace(attribute, `${name}="${value}"`);
+  return tag.replace(/\s*\/?>$/u, (ending) => ` ${name}="${value}"${ending.trimStart()}`);
+}
+
+function updatePictureSizes(html) {
+  return html.replace(/<picture\b[^>]*>[\s\S]*?<\/picture>/giu, (picture) => {
+    const image = picture.match(/<img\b[^>]*>/iu)?.[0];
+    const src = image?.match(/\bsrc\s*=\s*["']([^"']+)["']/iu)?.[1] || "";
+    if (!image || !src || !/data-responsive-image/iu.test(image)) return picture;
+    const sizes = responsiveSizes(image, src);
+    return picture.replace(/<source\b[^>]*>/iu, (source) => setAttribute(source, "sizes", sizes))
+      .replace(/<img\b[^>]*>/iu, (img) => setAttribute(img, "sizes", sizes));
+  });
+}
+
+async function responsiveSrcset(source, targetRoot, size) {
+  if (!source || !/\.png(?:[?#]|$)/iu.test(source)) return "";
+  const pathname = decodeURIComponent(source.split(/[?#]/u)[0]).replace(/^\/biosphere(?=\/)/u, "");
+  const original = resolve(targetRoot, pathname.startsWith("/") ? pathname.slice(1) : pathname);
+  const imageRoot = resolve(targetRoot, "public/images/renders");
+  if (!original.startsWith(`${imageRoot}${sep}`)) return "";
+  const basename = original.slice(imageRoot.length + 1, -4);
+  const output = [];
+  for (const width of [480, 640, 960, 1280, 1600, 1920]) {
+    if (width > size.width) continue;
+    const file = resolve(imageRoot, "optimized", `${basename}-${width}.webp`);
+    try { await access(file); output.push(`${source.replace(/^\/biosphere(?=\/)/u, "").replace(/\.png(?:[?#].*)?$/iu, "").replace(/\/renders\//u, "/renders/optimized/")}-${width}.webp ${width}w`); }
+    catch {}
+  }
+  const preferred = Math.min(size.width, 1920);
+  if (preferred > 0) {
+    const file = resolve(imageRoot, "optimized", `${basename}-${preferred}.webp`);
+    try { await access(file); output.push(`${source.replace(/^\/biosphere(?=\/)/u, "").replace(/\.png(?:[?#].*)?$/iu, "").replace(/\/renders\//u, "/renders/optimized/")}-${preferred}.webp ${preferred}w`); }
+    catch {}
+  }
+  return [...new Set(output)].join(", ");
+}
+
 export async function inlineImageDimensions(targetRoot = root) {
   const files = await htmlFiles(resolve(targetRoot));
   const cache = new Map();
   let imagesUpdated = 0;
   const imagesWithoutSourceDimensions = [];
   for (const path of files) {
-    const source = await readFile(path, "utf8");
+    const original = await readFile(path, "utf8");
+    const source = updatePictureSizes(original);
     const updated = [];
-    let changed = false;
+    let changed = source !== original;
     for (const match of source.matchAll(/<img\b[^>]*>/giu)) {
       const raw = match[0];
       const src = raw.match(/\bsrc\s*=\s*["']([^"']+)["']/iu)?.[1];
       const hasWidth = /\bwidth\s*=\s*["']?\d+/iu.test(raw);
       const hasHeight = /\bheight\s*=\s*["']?\d+/iu.test(raw);
-      if (hasWidth && hasHeight) {
+      if (raw.includes("data-responsive-image")) {
+        updated.push(raw);
+        continue;
+      }
+      const isRenderPng = /\.png(?:[?#]|$)/iu.test(src || "") && /\/public\/images\/renders\//iu.test(src || "");
+      if (hasWidth && hasHeight && !isRenderPng) {
         updated.push(raw);
         continue;
       }
@@ -72,9 +129,20 @@ export async function inlineImageDimensions(targetRoot = root) {
       let attrs = raw.slice(4, selfClosing ? raw.lastIndexOf("/") : -1).trim();
       if (!hasWidth) attrs += ` width="${size.width}"`;
       if (!hasHeight) attrs += ` height="${size.height}"`;
-      updated.push(`<img ${attrs}${selfClosing ? " />" : ">"}`);
-      imagesUpdated += 1;
-      changed = true;
+      const srcset = await responsiveSrcset(src, resolve(targetRoot), size);
+      if (srcset) {
+        attrs += ' data-responsive-image="true"';
+        const sizes = responsiveSizes(raw, src);
+        updated.push(`<picture class="responsive-picture"><source type="image/webp" srcset="${srcset}" sizes="${sizes}" /><img ${attrs}${selfClosing ? " />" : ">"}</picture>`);
+        imagesUpdated += 1;
+        changed = true;
+      } else {
+        updated.push(`<img ${attrs}${selfClosing ? " />" : ">"}`);
+        if (!hasWidth || !hasHeight) {
+          imagesUpdated += 1;
+          changed = true;
+        }
+      }
     }
     if (changed) {
       let cursor = 0;

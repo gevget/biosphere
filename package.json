@@ -4,10 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build:catalog": "node scripts/generate-catalog.mjs",
+    "build:catalog": "node scripts/generate-catalog.mjs && node scripts/update-privacy-page.mjs",
     "build:pages": "node scripts/prepare-github-pages.mjs",
     "audit:icons": "node scripts/audit-icons.mjs",
+    "audit:quality": "node scripts/audit-quality.mjs",
     "inventory:images": "node scripts/generate-image-inventory.mjs",
+    "optimize:images": "node scripts/optimize-render-images.mjs",
     "dev": "node server.mjs",
     "start": "node server.mjs"
   }

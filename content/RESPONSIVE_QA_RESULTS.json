@@ -1,0 +1,36 @@
+{
+  "date": "2026-12-03",
+  "routeCount": 72,
+  "viewportWidths": [320, 360, 375, 390, 430, 768, 960, 1024, 1140, 1200, 1280, 1340, 1360, 1440, 1920],
+  "routeViewportChecks": 1080,
+  "horizontalOverflow": 0,
+  "mediaOutsideViewport": 0,
+  "brokenImages": 0,
+  "missingTitleOrH1": 0,
+  "visibleTextBelow14px": 0,
+  "sampleScreenshots": [
+    "content/qa-home-320.png",
+    "content/qa-home-1140.png",
+    "content/qa-service-1360.png",
+    "content/qa-direction-final-390.png",
+    "content/qa-direction-final-960.png",
+    "content/qa-doctor-1360.png",
+    "content/qa-article-390.png"
+  ],
+  "interactionChecks": [
+    "theme toggle and persistence",
+    "desktop dropdown navigation",
+    "mobile navigation and contacts",
+    "contact dialog open/close",
+    "patient journey step changes",
+    "home story carousel",
+    "journal carousel",
+    "price search",
+    "FAQ disclosure",
+    "doctor review carousel and timeline",
+    "clinical case carousel",
+    "article table of contents"
+  ],
+  "lastValidRouteConsoleErrors": 0,
+  "lastValidRoutePageErrors": 0
+}

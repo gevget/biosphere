@@ -207,17 +207,5 @@
     }
   }
 
-  document.querySelector(".contact-form")?.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const formData = new FormData(event.currentTarget);
-    const body = [
-      `Имя: ${formData.get("name")}`,
-      `Телефон: ${formData.get("phone")}`,
-      `Интересует: ${formData.get("topic")}`
-    ].join("\n");
-    const subject = encodeURIComponent("Заявка в Biosphere Dental");
-    window.location.href = `mailto:info@biospheredental.ru?subject=${subject}&body=${encodeURIComponent(body)}`;
-  });
-
-  document.querySelector("#year").textContent = new Date().getFullYear();
+  document.querySelectorAll("#year").forEach((year) => { year.textContent = new Date().getFullYear(); });
 })();
