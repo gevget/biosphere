@@ -170,12 +170,14 @@
   const doctorLinks = [...document.querySelectorAll("[data-doctor-link]")];
   const doctorCopies = [...document.querySelectorAll("[data-doctor-copy]")];
   const doctorVisuals = [...document.querySelectorAll("[data-doctor-visual]")];
+  const doctorSteps = [...document.querySelectorAll("[data-doctor-step]")];
   const doctorCaption = document.querySelector("[data-doctor-caption]");
   const setDoctor = (index) => {
     doctorLinks.forEach((link) => {
       const active = link.dataset.doctorLink === String(index);
       link.classList.toggle("is-active", active);
-      link.setAttribute("aria-pressed", String(active));
+      if (active) link.setAttribute("aria-current", "step");
+      else link.removeAttribute("aria-current");
     });
     doctorCopies.forEach((copy) => {
       const active = copy.dataset.doctorCopy === String(index);
@@ -189,31 +191,20 @@
     });
     if (doctorCaption) doctorCaption.textContent = String(index + 1).padStart(2, "0");
   };
-  doctorLinks.forEach((link) => link.addEventListener("click", () => setDoctor(Number(link.dataset.doctorLink))));
   if (doctorLinks.length) {
     setDoctor(0);
-    const stage = document.querySelector(".doctor-stage");
-    let activeDoctor = 0;
-    let timer;
-    const stopRotation = () => window.clearInterval(timer);
-    const startRotation = () => {
-      stopRotation();
-      if (doctorLinks.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      timer = window.setInterval(() => {
-        if (document.visibilityState !== "visible") return;
-        activeDoctor = (activeDoctor + 1) % doctorLinks.length;
-        setDoctor(activeDoctor);
-      }, 6000);
-    };
     doctorLinks.forEach((link) => link.addEventListener("click", () => {
-      activeDoctor = Number(link.dataset.doctorLink);
-      startRotation();
+      const target = doctorSteps[Number(link.dataset.doctorLink)];
+      target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
     }));
-    stage?.addEventListener("mouseenter", stopRotation);
-    stage?.addEventListener("mouseleave", startRotation);
-    stage?.addEventListener("focusin", stopRotation);
-    stage?.addEventListener("focusout", startRotation);
-    startRotation();
+  }
+  if (doctorSteps.length && doctorVisuals.length && "IntersectionObserver" in window) {
+    const doctorObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) setDoctor(Number(entry.target.dataset.doctorStep));
+      });
+    }, { rootMargin: "-34% 0px -34% 0px", threshold: 0 });
+    doctorSteps.forEach((step) => doctorObserver.observe(step));
   }
 
   document.querySelectorAll("#year").forEach((year) => { year.textContent = new Date().getFullYear(); });
