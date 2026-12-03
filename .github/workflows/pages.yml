@@ -29,6 +29,9 @@ jobs:
       - name: Generate the internal page catalog
         run: npm run build:catalog
 
+      - name: Generate doctor profiles
+        run: npm run build:doctors
+
       - name: Prepare the GitHub Pages site
         run: npm run build:pages
 

@@ -191,20 +191,9 @@
     });
     if (doctorCaption) doctorCaption.textContent = String(index + 1).padStart(2, "0");
   };
-  if (doctorSteps.length && doctorVisuals.length) {
+  if (doctorCopies.length && doctorLinks.length) {
     setDoctorStep(0);
-    doctorLinks.forEach((link) => link.addEventListener("click", () => {
-      const target = doctorSteps[Number(link.dataset.doctorLink)];
-      target?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
-    }));
-    if ("IntersectionObserver" in window) {
-      const doctorObserver = new IntersectionObserver((entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) setDoctorStep(Number(entry.target.dataset.doctorStep));
-        });
-      }, { rootMargin: "-34% 0px -34% 0px", threshold: 0 });
-      doctorSteps.forEach((step) => doctorObserver.observe(step));
-    }
+    doctorLinks.forEach((link) => link.addEventListener("click", () => setDoctorStep(Number(link.dataset.doctorLink))));
   }
 
   document.querySelectorAll("#year").forEach((year) => { year.textContent = new Date().getFullYear(); });
