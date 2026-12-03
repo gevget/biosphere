@@ -37,7 +37,12 @@ for (const entry of entries) {
   } catch {
     throw new Error(`Missing site entry: ${entry}`);
   }
-  await cp(source, resolve(output, entry), { recursive: true });
+  const researchDirectory = resolve(root, "doctors", "research");
+  await cp(source, resolve(output, entry), {
+    recursive: true,
+    filter: (candidate) => entry !== "doctors"
+      || (candidate !== researchDirectory && !candidate.startsWith(`${researchDirectory}${sep}`)),
+  });
 }
 
 async function collectFiles(directory) {
