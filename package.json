@@ -7,6 +7,7 @@
     "build:catalog": "node scripts/generate-catalog.mjs",
     "build:pages": "node scripts/prepare-github-pages.mjs",
     "audit:icons": "node scripts/audit-icons.mjs",
+    "inventory:images": "node scripts/generate-image-inventory.mjs",
     "dev": "node server.mjs",
     "start": "node server.mjs"
   }

@@ -12,6 +12,9 @@ const CONTROL_ICONS = new Set([
   "menu",
   "moon",
   "sun",
+  "whatsapp",
+  "telegram",
+  "max",
 ]);
 
 const VOID_TAGS = new Set(["area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "param", "source", "track", "wbr"]);
@@ -125,8 +128,9 @@ function textContent(node) {
 
 function iconName(node, kind) {
   if (kind === "mask") {
-    const match = node.attrs.style?.match(/--ip-icon\s*:\s*url\((?:["']?)(?:\/public\/icons\/)?([^)'"\s]+\.svg)/u);
-    return match?.[1]?.replace(/\.svg$/u, "") || "";
+    const match = node.attrs.style?.match(/--ip-icon\s*:\s*url\((?:["']?)([^)'"\s]+)/u);
+    const file = match?.[1]?.split("/").at(-1) || "";
+    return file.replace(/\.svg$/u, "");
   }
   const iconClass = node.attrs.class?.split(/\s+/u).find((name) => name.startsWith("icon--"));
   return iconClass?.slice("icon--".length) || "";
@@ -340,8 +344,8 @@ export async function normalizeIconAssets(root) {
     const path = resolve(root, "public/icons", file);
     const source = await readFile(path, "utf8");
     const normalized = source
-      .replace(/(\bwidth=")\d+("\s*)/u, (_match, prefix, suffix) => `${prefix}20${suffix}`)
-      .replace(/(\bheight=")\d+("\s*)/u, (_match, prefix, suffix) => `${prefix}20${suffix}`)
+      .replace(/(\swidth=")\d+("\s*)/u, (_match, prefix, suffix) => `${prefix}20${suffix}`)
+      .replace(/(\sheight=")\d+("\s*)/u, (_match, prefix, suffix) => `${prefix}20${suffix}`)
       .replace(/(\bstroke-width=")\d+("\s*)/gu, (_match, prefix, suffix) => `${prefix}1${suffix}`);
     if (normalized !== source) await writeFile(path, normalized, "utf8");
   }

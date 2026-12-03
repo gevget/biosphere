@@ -318,7 +318,7 @@
 .inner-page .ip-diagnostic-summary .ip-eyebrow { margin-bottom:8px; color:var(--inner-dim); font-size:11px; }
 .inner-page .ip-diagnostic-points { display:grid; grid-template-columns:1fr; gap:0; }
 .inner-page .ip-diagnostic-points li { display:flex; align-items:flex-start; gap:10px; padding:6px 0; color:var(--inner-muted); font-size:14px; line-height:1.52; }
-.inner-page .ip-diagnostic-points .ip-icon { flex:0 0 18px; width:18px; height:18px; margin-top:1px; color:var(--inner-blue); }
+.inner-page .ip-diagnostic-points .ip-icon { flex:0 0 20px; width:20px; height:20px; margin-top:1px; color:var(--inner-blue); }
 .inner-page .ip-case-study__visuals { grid-template-columns:minmax(0,1fr); gap:0; max-width:860px; background:transparent; }
 .inner-page .ip-direction-case__visuals { grid-template-columns:minmax(0,1fr); gap:0; }
 

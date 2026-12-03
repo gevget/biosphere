@@ -43,8 +43,16 @@ function resolveRequest(pathname) {
 }
 
 const server = createServer((request, response) => {
-  const url = new URL(request.url || "/", `http://${request.headers.host || "localhost"}`);
-  const file = resolveRequest(url.pathname);
+  let pathname;
+  try {
+    const requestTarget = (request.url || "/").replace(/^\/{2,}/u, "/");
+    pathname = new URL(requestTarget, `http://${request.headers.host || "localhost"}`).pathname;
+  } catch {
+    response.writeHead(400, { "Content-Type": "text/plain; charset=utf-8" });
+    response.end("400 — некорректный адрес запроса");
+    return;
+  }
+  const file = resolveRequest(pathname);
 
   if (!file) {
     response.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });

@@ -61,4 +61,8 @@ const slug=(s)=>s.toLowerCase().replaceAll("ё","е").replace(/[^a-z0-9]+/g,"-")
 const htmlEscape=(s)=>String(s).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;");
 
 import { buildCatalog } from "./catalog-builder.mjs";
+import { inlineImageDimensions } from "./inline-image-dimensions.mjs";
+import { generateImageInventory } from "./generate-image-inventory.mjs";
 await buildCatalog({base,root,markdownSources});
+console.log(JSON.stringify({imageDimensions:await inlineImageDimensions()},null,2));
+console.log(JSON.stringify({imageInventory:await generateImageInventory()},null,2));

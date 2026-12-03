@@ -1,4 +1,4 @@
-import { readdir, readFile } from "node:fs/promises";
+import { access, readdir, readFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findRepeatedContentIcons, inspectContentIcons } from "./icon-curation.mjs";
@@ -16,19 +16,25 @@ async function listHtml(dir) {
   return found;
 }
 
-const pages = await listHtml(root);
+const distRoot = resolve(root, "dist");
+let pageRoot = root;
+try { await access(distRoot); pageRoot = distRoot; } catch {}
+const pages = await listHtml(pageRoot);
 const failures = [];
 const assetRefs = new Set();
 let semanticIconCount = 0;
 for (const file of pages) {
   const html = await readFile(file, "utf8");
-  const kind = relative(root, file).toLowerCase() === "index.html" ? "inline" : "mask";
+  const kind = relative(pageRoot, file).toLowerCase() === "index.html" ? "inline" : "mask";
   const icons = inspectContentIcons(html, kind);
   semanticIconCount += icons.length;
   const repeated = await findRepeatedContentIcons(html, root, kind);
-  if (repeated.length) failures.push({ page: relative(root, file), repeated });
+  if (repeated.length) failures.push({ page: relative(pageRoot, file), repeated });
   if (kind === "mask") {
-    for (const match of html.matchAll(/--ip-icon\s*:\s*url\(\/public\/icons\/([^)'"\s]+\.svg)\)/gu)) assetRefs.add(match[1]);
+    for (const match of html.matchAll(/--ip-icon\s*:\s*url\((?:["']?)([^)'"\s]+)/gu)) {
+      const fileName = match[1].split("/").at(-1);
+      if (fileName?.endsWith(".svg")) assetRefs.add(fileName);
+    }
   }
 }
 
@@ -40,8 +46,8 @@ const iconFiles = (await readdir(resolve(root, "public/icons"))).filter((name) =
 const outOfSpecIcons = [];
 for (const name of iconFiles) {
   const svg = await readFile(resolve(root, "public/icons", name), "utf8");
-  const width = svg.match(/\bwidth="(\d+)"/u)?.[1];
-  const height = svg.match(/\bheight="(\d+)"/u)?.[1];
+  const width = svg.match(/(?:^|\s)width="(\d+)"/u)?.[1];
+  const height = svg.match(/(?:^|\s)height="(\d+)"/u)?.[1];
   const strokeWidth = svg.match(/\bstroke-width="([^"]+)"/u)?.[1];
   if (width !== "20" || height !== "20" || (strokeWidth && strokeWidth !== "1")) {
     outOfSpecIcons.push({ name, width, height, strokeWidth: strokeWidth || "filled" });

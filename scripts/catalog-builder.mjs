@@ -31,18 +31,19 @@ let activeImageAssets={services:[],directions:[],files:new Set()};
 function assetForLabel(label,role="card"){
  const value=String(label||"").toLocaleLowerCase("ru");
  const image=(file)=>activeImageAssets.files.has(file)?"/public/images/renders/"+file:"";
+ const serviceCta=(slug)=>image("bd-cta-service-"+slug+(slug==="digital-scan"?"-2x1":"-3x2")+"-v01.png");
  const directionImageSlug=(slug)=>({"aesthetic-dentistry":"aesthetic","dental-treatment":"treatment","diagnostics":"diagnostics"}[slug]||slug);
  const serviceForLabel=()=>activeImageAssets.services.find(item=>value.includes(item.slug)||value.includes(item.name.toLocaleLowerCase("ru")));
  const service=serviceForLabel();
  const caseFamily=service?({"aesthetic-dentistry":"aesthetic","prosthodontics":"total-reconstruction","gnathology":"gnathology","dental-treatment":"treatment","hygiene":"hygiene","children":"children","diagnostics":"diagnostics"}[service.direction]):"";
  const caseStage=/^(исходная ситуация|запрос пациента)/u.test(value)?"start":/^(этап плана|обсуждение плана|план лечения)/u.test(value)?"plan":"";
- if(value.startsWith("сцена консультации · ")&&service){const path=image("bd-cta-service-"+service.slug+"-3x2-v01.png");if(path)return path;}
- if(value.startsWith("сцена консультации направления · ")&&service){const path=image("bd-cta-service-"+service.slug+"-3x2-v01.png");if(path)return path;}
+ if(value.startsWith("сцена консультации · ")&&service){const path=serviceCta(service.slug);if(path)return path;}
+ if(value.startsWith("сцена консультации направления · ")&&service){const path=serviceCta(service.slug);if(path)return path;}
  if(value.startsWith("сцена консультации кабинета")||value.startsWith("визуал личной консультации кабинета")){const path=image("bd-cta-service-initial-consult-3x2-v01.png");if(path)return path;}
  if(value.startsWith("сцена консультации технологий")){const path=image("bd-tech-scanner-3x2-v01.png");if(path)return path;}
  if(value.startsWith("сцена консультации контакты")||value.startsWith("визуал контактов")||value.startsWith("вход и пространство кабинета")){const path=image("bd-contact-wayfinding-4x5-v01.png")||image("bd-contact-wayfinding-16x9-v01.png");if(path)return path;}
  if(value.startsWith("рендер цифрового сканера")){const path=image("bd-tech-scanner-4x5-v01.png");if(path)return path;}
- if(value.startsWith("сцена консультации журнала")||value.startsWith("сцена консультации статьи · ")){const file=/дет|children/u.test(value)?"bd-svc-child-consult-1x1-v01.png":/внчс|сустав|bite/u.test(value)?"bd-svc-tmj-diagnostics-1x1-v01.png":/профилакти|prevention/u.test(value)?"bd-svc-professional-cleaning-1x1-v01.png":service?"bd-cta-service-"+service.slug+"-3x2-v01.png":"bd-journal-editorial-16x9-v01.png";const path=image(file);if(path)return path;}
+ if(value.startsWith("сцена консультации журнала")||value.startsWith("сцена консультации статьи · ")){const file=/дет|children/u.test(value)?"bd-svc-child-consult-1x1-v01.png":/внчс|сустав|bite/u.test(value)?"bd-svc-tmj-diagnostics-1x1-v01.png":/профилакти|prevention/u.test(value)?"bd-svc-professional-cleaning-1x1-v01.png":"bd-journal-editorial-16x9-v01.png";const path=image(file)||serviceCta(service?.slug);if(path)return path;}
  if(value.startsWith("клинический материал · ")||value.startsWith("кадры клинического случая · ")){
   if(service){const path=image("bd-svc-"+service.slug+"-1x1-v01.png");if(path)return path;}
  }
@@ -113,7 +114,7 @@ function assetForLabel(label,role="card"){
   const path=image(file);if(path)return path;
  }
  if(value.startsWith("визуальная модель услуги · ")){
-  if(service){const file="bd-case-"+caseFamily+"-plan-1x1-v01.png",versioned=caseFamily==="diagnostics"?"bd-case-diagnostics-plan-1x1-v02.png":file;const path=image(versioned)||image(file);if(path)return path;}
+  if(service){const path=serviceCta(service.slug);if(path)return path;}
  }
  if(value.startsWith("составление плана лечения · ")){const file=service&&["total-reconstruction","digital-scan","comprehensive-diagnostics","functional-diagnostics"].includes(service.slug)?"bd-journey-milling-v01.png":"bd-journey-digital-scan-v01.png",path=image(file);if(path)return path;}
  if(value.startsWith("визуал персонального плана · ")||value.startsWith("персональный план · ")){const path=image("bd-journey-digital-model-v01.png");if(path)return path;}
@@ -269,8 +270,9 @@ function imageSlot(label,cls="",ratio="landscape",theme="") {
  const seed=[...String(label)].reduce((hash,char)=>(hash*31+char.charCodeAt(0))>>>0,7);
  const variation=seed%4+1;
  const asset=assetForLabel(label,"card");
+ const displayRatio=asset?.includes("-2x1-")&&ratio==="landscape"?"wide":ratio;
  const media=asset?'<img class="ip-image-slot__asset" src="'+asset+'" alt="" loading="lazy" decoding="async">':'<span class="ip-image-slot__scene" aria-hidden="true"><span class="ip-image-slot__object"></span><span class="ip-image-slot__plane"></span><span class="ip-image-slot__halo"></span></span>';
- return '<figure class="ip-image-slot ip-image-slot--'+ratio+' ip-image-slot--'+visual+' ip-image-slot--scene-v'+variation+(asset?' ip-image-slot--filled':'')+' '+cls+'" aria-hidden="true">'+media+'</figure>';
+ return '<figure class="ip-image-slot ip-image-slot--'+displayRatio+' ip-image-slot--'+visual+' ip-image-slot--scene-v'+variation+(asset?' ip-image-slot--filled':'')+' '+cls+'" aria-hidden="true">'+media+'</figure>';
 }
 function shortCopy(text){const first=String(text).split(/(?<=[.!?])\s+/)[0]||text;return first.length>150?first.slice(0,147).replace(/\s+\S*$/u,"")+"…":first;}
 const signalContent={
@@ -572,7 +574,9 @@ const helpers={esc,cleanHeading,editorialHeading,section,iconMarkup,iconForText,
   const repeatedIcons=await findRepeatedContentIcons(main,root,'mask');
   if(repeatedIcons.length)throw new Error('Repeated semantic icons on '+p.path+': '+JSON.stringify(repeatedIcons));
   const pageTitle=String(p.title||'').replace(/\s*Biosphere Dental\b/giu,'').replace(/\s{2,}/gu,' ').replace(/\s*[—–-]\s*$/u,'').trim();
-  let html=shell.replace('@@MAIN@@',main).replace(/<title>[\s\S]*?<\/title>/,'<title>'+esc(pageTitle)+' — Biosphere Dental</title>').replace(/<meta name="description" content="[^"]*" \/>/,'<meta name="description" content="'+esc(p.description)+'" />');
+  const rawDescription=String(p.description||'').replace(/\s+/gu,' ').trim();
+  const description=rawDescription.toLocaleLowerCase('ru-RU').startsWith(pageTitle.toLocaleLowerCase('ru-RU'))?rawDescription:`${pageTitle}. ${rawDescription}`;
+  let html=shell.replace('@@MAIN@@',main).replace(/<title>[\s\S]*?<\/title>/,'<title>'+esc(pageTitle)+' — Biosphere Dental</title>').replace(/<meta\s+name=["']description["'][^>]*>/iu,'<meta name="description" content="'+esc(description)+'" />');
   html=html.replace('<a class="brand" href="#top"','<a class="brand" href="/"').replace('<a class="brand brand--footer" href="#top"','<a class="brand brand--footer" href="/"').replace('class="button button--small button--outline header-cta" href="#contact"','class="button button--small button--outline header-cta" href="/contacts/#form"');
   html=html.replace(/<body([^>]*)>/i,(_m,attrs)=>attrs.includes('class=')?'<body'+attrs.replace(/class="([^"]*)"/i,(_m2,cls)=>'class="'+(cls.includes('inner-page')?cls:cls+' inner-page')+'"')+'>':'<body class="inner-page"'+attrs+'>');
   html=html.replace(/(href|src)="(?![a-z][a-z0-9+.-]*:|\/|#)([^"]+)"/gi,'$1="/$2"');
@@ -582,7 +586,7 @@ const helpers={esc,cleanHeading,editorialHeading,section,iconMarkup,iconForText,
   html=html.replace('<link rel="stylesheet" href="/client-ready.css" />','').replace('</head>','  <link rel="stylesheet" href="/client-ready.css" />\n  </head>');
   if(!html.includes('src="/inner-pages.js"'))html=html.replace('</body>','  <script src="/inner-pages.js" defer></script>\n  </body>');
   const title=pageTitle.replaceAll('"','&quot;');
-  const schema={'@context':'https://schema.org','@type':'WebPage',name:title,description:p.description,inLanguage:'ru-RU'};
+  const schema={'@context':'https://schema.org','@type':'WebPage',name:title,description,inLanguage:'ru-RU'};
   html=html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/,'<script type="application/ld+json">'+JSON.stringify(schema)+'</script>');
   html=html.replace(/[ \t]+(?=\r?\n)/gu,'');
   await writeFile(out,html,'utf8');

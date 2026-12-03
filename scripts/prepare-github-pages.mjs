@@ -21,6 +21,7 @@ const entries = [
   "doctors",
   "journal",
   "prices",
+  "privacy",
   "public",
   "services",
   "works",
@@ -98,6 +99,31 @@ for (const file of await collectFiles(output)) {
     for (const match of contents.matchAll(matcher)) await checkLocalUrl(match[1], file);
   }
 
+  await writeFile(file, contents, "utf8");
+}
+
+const sitemapPages = (await collectFiles(output))
+  .filter((file) => extname(file).toLowerCase() === ".html")
+  .map((file) => {
+    const route = file.slice(output.length + 1).split(sep).join("/");
+    const path = route === "index.html" ? "" : route.replace(/index\.html$/u, "");
+    return `  <url><loc>https://gevget.github.io${basePath}/${path}</loc></url>`;
+  });
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${sitemapPages.join("\n")}\n</urlset>\n`;
+await writeFile(resolve(output, "sitemap.xml"), sitemap, "utf8");
+await writeFile(resolve(output, "robots.txt"), `User-agent: *\nAllow: /biosphere/\nSitemap: https://gevget.github.io/biosphere/sitemap.xml\n`, "utf8");
+
+for (const file of (await collectFiles(output)).filter((path) => extname(path).toLowerCase() === ".html")) {
+  let contents = await readFile(file, "utf8");
+  const route = file.slice(output.length + 1).split(sep).join("/");
+  const path = route === "index.html" ? "" : route.replace(/index\.html$/u, "");
+  const canonical = `https://gevget.github.io${basePath}/${path}`;
+  if (!/rel=["']sitemap["']/iu.test(contents)) {
+    contents = contents.replace(/<head\b[^>]*>/iu, (opening) => `${opening}\n    <link rel="sitemap" type="application/xml" href="${basePath}/sitemap.xml">`);
+  }
+  if (!/rel=["']canonical["']/iu.test(contents)) {
+    contents = contents.replace(/<head\b[^>]*>/iu, (opening) => `${opening}\n    <link rel="canonical" href="${canonical}">`);
+  }
   await writeFile(file, contents, "utf8");
 }
 
